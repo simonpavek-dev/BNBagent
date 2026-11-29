@@ -161,7 +161,8 @@ def spustit(_args):
     log.info("Agent běží (režim %s, kontrola každé %s min). Ukončíš Ctrl+C.", prace.rezim(db), config.INTERVAL_MINUT)
     if oznameni.telegram_zapnuty():  # nabídka příkazů po napsání „/“ ve skupině
         oznameni.nastav_prikazy([(p, d) for p, d in telegram_ovladani.PRIKAZY
-                                 if (p != "status" or config.PRIKAZ_STATUS) and (p != "prehled" or config.TYDENNI_PREHLED)])
+                                 if {"status": config.PRIKAZ_STATUS, "odkaz": config.PRIKAZ_ODKAZ,
+                                     "prehled": config.TYDENNI_PREHLED}.get(p, True)])
     chyby_za_sebou = 0
     dalsi_kontrola = 0.0
     posledni_tik = time.time()

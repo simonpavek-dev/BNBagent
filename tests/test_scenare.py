@@ -17,7 +17,7 @@ PONDELI = datetime(2026, 11, 2, 9, 0)  # = začátek simulace (conftest.ZACATEK)
 NA_SERVERU = ("PRIJEZDY_AUTOMATICKY", "ZDVORILOSTI_BEZ_MODELU", "OPRAVA_KODU_PO_UKLIDU", "HLASIT_AUTOMATICKE_ODPOVEDI",
               "KONTROLA_KALENDARE", "POCKAT_NA_DALSI_ZPRAVY", "PODPIS_JEN_ZACATEK_A_KONEC", "ZPRAVA_PRED_ODJEZDEM",
               "PROSBA_O_HODNOCENI", "DOPORUCENI_PODNIKU", "PRIKAZ_STATUS", "TYDENNI_PREHLED",
-              "HLIDANI_LEGISLATIVY")
+              "HLIDANI_LEGISLATIVY", "PRIKAZ_ODKAZ")
 PODPIS = "Test team\nWhatsApp: +000 000 000 000"  # = hostitel.podpis v conftest.OBECNE
 
 
@@ -290,6 +290,15 @@ def test_tyden_hostitelu_status_a_nedelni_prehled(scenar):
     assert "Testbyt – 🟢 volno do 12. 11." in status["text"] and "🔑 byt 3333" in status["text"]
     do_casu(svet, st.replace(hour=14, minute=20))
     assert sorted(svet.telegram.smazane) == sorted([prikaz, status["id"]])
+
+    # St 15:00 – odkaz na inzerát pro hosta / kolegu, po 10 minutách zmizí
+    do_casu(svet, st.replace(hour=15))
+    pred = len(svet.telegram.zpravy)
+    prikaz = svet.telegram.napis(svet.smoobu, svet.db, "/odkaz testbyt")
+    [odkaz] = svet.telegram.zpravy[pred:]
+    assert "🔗 Testbyt" in odkaz["text"] and "Airbnb:" in odkaz["text"] and "Booking:" in odkaz["text"]
+    do_casu(svet, st.replace(hour=15, minute=20))
+    assert {prikaz, odkaz["id"]} <= set(svet.telegram.smazane)
 
     # Ne 19:00 – přehled týdne s dotazem na postýlku a doporučením, jen jednou
     do_casu(svet, ne.replace(hour=18), krok=3600)

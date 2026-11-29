@@ -3,6 +3,8 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.3 (větev `p4-3-odkaz`, `PRIKAZ_ODKAZ`): `/odkaz <byt>` – odkazy `odkazy.airbnb/booking` z YAML bytu (na serveru),
+  hledání názvu bez diakritiky a po částech, smazání po 10 min; `znalosti._pro_model` blok `odkazy:` před modelem skrývá.
 - P4.2 (větev `p4-2-legislativa`, `HLIDANI_LEGISLATIVY`, `legislativa.py`): Sněmovna z otevřených dat psp.cz
   (tisky/schuze/steno/poslanci.zip, cp1250, UNL), plný text tisků z PDF (`pypdf`), stenozáznamy HTML; témata = regexy
   `TEMATA`, model jen u výňatků. Tabulky `leg_tisky`, `leg_steno`, `leg_zpravy`. Zprávy do skupiny hostitelů (hostitel

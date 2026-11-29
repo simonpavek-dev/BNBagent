@@ -36,6 +36,10 @@ doprava:
   z_nadrazi: ""
   parkovani: ""          # kde parkovat, cena, zóny, garáž
 
+odkazy:                    # inzeráty pro příkaz /odkaz v Telegramu (model je nevidí)
+  airbnb: ""
+  booking: ""
+
 wifi:
   sit: ""
   heslo: ""

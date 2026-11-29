@@ -7,8 +7,19 @@ APARTMANY_DIR = config.ZNALOSTI_DIR / "apartmany"
 
 
 def _pro_model(text):
-    """Výchozí kód keyboxu model nevidí – dostane vždy dopočítaný kód pro konkrétní rezervaci."""
-    return "\n".join(l for l in text.splitlines() if "keybox_kod" not in l)
+    """Výchozí kód keyboxu model nevidí – dostane vždy dopočítaný kód pro konkrétní rezervaci.
+    Odkazy na inzeráty (odkazy:) taky ne – hostovi z Bookingu nesmí poslat odkaz na Airbnb a naopak."""
+    radky, v_odkazech = [], False
+    for l in text.splitlines():
+        if l.startswith("odkazy:"):
+            v_odkazech = True
+            continue
+        if v_odkazech and l[:1] in (" ", "\t"):
+            continue
+        v_odkazech = False
+        if "keybox_kod" not in l:
+            radky.append(l)
+    return "\n".join(radky)
 
 
 def obecne_text():

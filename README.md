@@ -120,6 +120,12 @@ S `PRIKAZ_STATUS=ano` stačí ve skupině napsat `/status` a Vasil hned pošle s
 je teď na keyboxu, z aplikace úklidů; v den úklidu i kód platný do úklidu). Zpráva se po 15 minutách smaže i s příkazem,
 aby kódy nezůstaly v historii skupiny. Funguje jen ve vaší skupině.
 
+## Příkaz /odkaz – inzerát bytu na Airbnb a Bookingu
+S `PRIKAZ_ODKAZ=ano` stačí ve skupině napsat `/odkaz` a název bytu (stačí část, bez diakritiky – `/odkaz skolska`,
+`/odkaz vojtesska 1kk`, `/odkaz 2+1`) a Vasil pošle odkaz na inzerát na Airbnb a na Bookingu. Zpráva se po 10 minutách
+smaže i s příkazem. Odkazy jsou u bytu ve znalostní bázi (`odkazy.airbnb`, `odkazy.booking`); model je nevidí, takže
+hostovi nikdy nepošle odkaz na jinou platformu.
+
 ## Nedělní přehled
 S `TYDENNI_PREHLED=ano` přijde každou neděli v `TYDENNI_PREHLED_HODINA` (19:00) přehled za posledních 7 dní: kolik zpráv
 přišlo a kolik jich Vasil vyřídil sám, kde vás potřeboval (dotaz hosta, proč to nezvládl, jak to dopadlo) a doporučení,

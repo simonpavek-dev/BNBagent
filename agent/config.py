@@ -63,6 +63,8 @@ PROSBA_O_HODNOCENI = os.getenv("PROSBA_O_HODNOCENI", "ne").strip().lower() == "a
 PROSBA_O_HODNOCENI_HODINA = int(os.getenv("PROSBA_O_HODNOCENI_HODINA", "12"))
 # ano = příkaz /status v Telegramu: stav bytů a kódy ke dveřím domu a bytu (zpráva se po 15 min smaže)
 PRIKAZ_STATUS = os.getenv("PRIKAZ_STATUS", "ne").strip().lower() == "ano"
+# ano = příkaz /odkaz <byt> v Telegramu: odkaz na inzerát bytu na Airbnb a Bookingu (zpráva se po 10 min smaže)
+PRIKAZ_ODKAZ = os.getenv("PRIKAZ_ODKAZ", "ne").strip().lower() == "ano"
 # ano = v neděli v TYDENNI_PREHLED_HODINA přehled týdne: kde Vasil potřeboval hostitele a co doplnit (i /prehled)
 TYDENNI_PREHLED = os.getenv("TYDENNI_PREHLED", "ne").strip().lower() == "ano"
 TYDENNI_PREHLED_HODINA = int(os.getenv("TYDENNI_PREHLED_HODINA", "19"))

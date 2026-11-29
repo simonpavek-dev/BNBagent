@@ -1,5 +1,7 @@
-"""Příkaz /status v Telegramu (přepínač PRIKAZ_STATUS): stav bytů (obsazeno / dnes odjezd či příjezd / volno)
-a kódy ke dveřím domu a bytu – když do bytu jdou hostitelé nebo úklid a nechtějí kódy lovit.
+"""Příkazy o bytech v Telegramu. /status (přepínač PRIKAZ_STATUS): stav bytů (obsazeno / dnes odjezd či příjezd /
+volno) a kódy ke dveřím domu a bytu – když do bytu jdou hostitelé nebo úklid a nechtějí kódy lovit.
+/odkaz <byt> (PRIKAZ_ODKAZ): odkaz na inzerát bytu na Airbnb a Bookingu (odkazy.airbnb / odkazy.booking ve znalostní
+bázi), smaže se po ODKAZ_SMAZAT_PO_MINUTACH.
 
 Kód bytu je ten, který je teď na keyboxu (poslední zapsaný v aplikaci úklidů, `uklidy.aktualni_kod`); když se dnes
 uklízí a nový kód je v aplikaci zapsaný předem, ukáže i kód platný do úklidu. Kód domu je ze znalostní báze.
@@ -9,12 +11,15 @@ Volá `telegram_ovladani`, `__main__`.
 """
 import json
 import logging
+import re
+import unicodedata
 from datetime import datetime, timedelta
 
 from . import config, hodiny, kontext, oznameni, uklidy, znalosti
 
 log = logging.getLogger("agent")
 SMAZAT_PO_MINUTACH = 15
+ODKAZ_SMAZAT_PO_MINUTACH = 10
 SMAZAT_NEJPOZDEJI_HODIN = 47  # Telegram dovolí botovi mazat zprávy jen 48 hodin
 DNY = ("po", "út", "st", "čt", "pá", "so", "ne")
 
@@ -105,11 +110,48 @@ def odpovez(smoobu, db, prikaz_id):
     _naplanuj_smazani(db, [prikaz_id, oznameni.posli_hned(zprava, odpoved_na=prikaz_id)])
 
 
-def _naplanuj_smazani(db, message_ids):
-    kdy = (hodiny.ted() + timedelta(minutes=SMAZAT_PO_MINUTACH)).isoformat(timespec="seconds")
+def _naplanuj_smazani(db, message_ids, minut=SMAZAT_PO_MINUTACH):
+    kdy = (hodiny.ted() + timedelta(minutes=minut)).isoformat(timespec="seconds")
     seznam = json.loads(db.nastaveni("smazat_zpravy") or "[]")
     seznam += [{"id": m, "kdy": kdy} for m in message_ids if m]
     db.uloz_nastaveni("smazat_zpravy", json.dumps(seznam))
+
+
+def _klic(text):
+    """„Vojtěšská 2+1“ → „vojtesska2+1“ (bez diakritiky, mezer a závorek) – pro hledání bytu podle názvu."""
+    return re.sub(r"[^a-z0-9+]", "", unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower())
+
+
+def _najdi_byty(dotaz):
+    """Byty, jejichž název (nebo název souboru) obsahuje dotaz; přesná shoda vyhrává."""
+    byty = [(soubor, byt) for soubor, byt in znalosti.vsechny_apartmany()]
+    hledany = _klic(dotaz)
+    if not hledany:
+        return [], byty
+    presne = [(s, b) for s, b in byty if hledany in (_klic(b.get("nazev")), _klic(s))]
+    return presne or [(s, b) for s, b in byty if hledany in _klic(b.get("nazev")) or hledany in _klic(s)], byty
+
+
+def odkaz(db, prikaz_id, dotaz):
+    """Odpověď na /odkaz <byt> ve skupině hostitelů."""
+    if not config.PRIKAZ_ODKAZ:
+        oznameni.posli_hned("Příkaz /odkaz je vypnutý (PRIKAZ_ODKAZ v .env).", odpoved_na=prikaz_id)
+        return
+    nalezene, byty = _najdi_byty(dotaz)
+    nazvy = ", ".join(b.get("nazev") or s for s, b in byty)
+    if len(nalezene) != 1:
+        uvod = f"Na „{dotaz}“ sedí víc bytů – napiš přesněji" if nalezene else \
+            (f"Byt „{dotaz}“ neznám" if dotaz.strip() else "Napiš název bytu")
+        moznosti = ", ".join(b.get("nazev") or s for s, b in nalezene) if nalezene else nazvy
+        zprava = f"{uvod}, např. /odkaz {_klic((nalezene or byty)[0][1].get('nazev'))}.\nByty: {moznosti}"
+    else:
+        soubor, byt = nalezene[0]
+        odkazy = byt.get("odkazy") or {}
+        radky = [f"{nazev}: {str(odkazy.get(klic) or '').strip() or 'není uložený (odkazy.' + klic + ' ve znalostní bázi)'}"
+                 for klic, nazev in (("airbnb", "Airbnb"), ("booking", "Booking"))]
+        zprava = (f"🔗 {byt.get('nazev') or soubor}\n" + "\n".join(radky)
+                  + f"\n\n(Zpráva se za {ODKAZ_SMAZAT_PO_MINUTACH} minut smaže i s příkazem.)")
+    _naplanuj_smazani(db, [prikaz_id, oznameni.posli_hned(zprava, odpoved_na=prikaz_id)], ODKAZ_SMAZAT_PO_MINUTACH)
 
 
 def smaz_prosle(db):

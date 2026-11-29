@@ -12,14 +12,14 @@ Znalostní báze = YAML v `znalostni-baze/` (skutečné byty nejsou v gitu). Tes
 - `mozek.py` – volání Claude (rozhodnutí o zprávě, instrukce, hodnocení, překlad); volají `prace`, `navrhy`, `spravce`, `uklidy`.
 - `navrhy.py` – návrhy pro hosty: schválení, plánované odeslání, kontroly před odesláním (`odeslat()`).
 - `odchozi.py` – **brána**: jediné místo s `smoobu.send_message`; po timeoutu ověří konverzaci (žádné dvojí odeslání).
-- `telegram_ovladani.py` – tlačítka a zprávy ze skupiny, „Vasile…“ → `spravce`, příkazy /status, /prehled; volá hlavní smyčka.
+- `telegram_ovladani.py` – tlačítka a zprávy ze skupiny, „Vasile…“ → `spravce`, příkazy /status, /odkaz, /prehled; volá hlavní smyčka.
 - `oznameni.py` – Telegram: `posli` (při výpadku do fronty, `dorucit_frontu` v cyklu), tlačítka, getUpdates.
 - `spravce.py` – chat s hostitelem (panel i Telegram) s nástroji: znalostní báze, rezervace, kódy, návrh zprávy.
 - `uklidy.py` – aplikace úklidů (čte `/uklidy`): kódy, stav úklidu, nabídka dřívějšího check-inu; volá hlavní smyčka, `kody`.
 - `instrukce.py` – instrukce k příjezdu ze šablony (jediná cesta), model jen překládá; volá `prace`.
 - `trideni.py` – pravidla bez modelu: jednoduchá zpráva (→ levnější model), čistá zdvořilost (→ odpověď bez modelu), naléhavá zpráva (→ bez čekání na další); volá `prace`.
 - `znacky.py` – kódy a Wi-Fi v odpovědích hostům: model vidí a píše jen značky, hodnoty dosadí kód; volají `prace`, `navrhy`.
-- `stav_bytu.py` – /status: obsazenost bytů a kódy ke dveřím, zprávu po 15 min smaže (`smaz_prosle`); volá `telegram_ovladani`, `__main__`.
+- `stav_bytu.py` – /status (obsazenost, kódy; smaže po 15 min) a /odkaz <byt> (Airbnb + Booking; po 10 min); volá `telegram_ovladani`, `__main__`.
 - `prehled.py` – nedělní přehled: kde Vasil potřeboval hostitele + doporučení, co doplnit (model); volá `__main__`, `telegram_ovladani`.
 - `legislativa.py` – hlídání Sněmovny (otevřená data psp.cz, PDF tisků, stenozáznamy) → „🏛️ SNĚMOVNA“ do skupiny; volá `__main__`.
 - `podpis.py` – podpis jen v první naší zprávě a po skončení pobytu (doplňuje kód, model ne); volají `prace`, `navrhy`, `spravce`, `uklidy`.
