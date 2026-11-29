@@ -124,7 +124,8 @@ aby kódy nezůstaly v historii skupiny. Funguje jen ve vaší skupině.
 S `PRIKAZ_ODKAZ=ano` stačí ve skupině napsat `/odkaz` a název bytu (stačí část, bez diakritiky – `/odkaz skolska`,
 `/odkaz vojtesska 1kk`, `/odkaz 2+1`) a Vasil pošle odkaz na inzerát na Airbnb a na Bookingu. Zpráva se po 10 minutách
 smaže i s příkazem. Odkazy jsou u bytu ve znalostní bázi (`odkazy.airbnb`, `odkazy.booking`); model je nevidí, takže
-hostovi nikdy nepošle odkaz na jinou platformu.
+hostovi nikdy nepošle odkaz na jinou platformu. Hodnota „není“ = byt na té platformě není a řádek se vynechá
+(Vojtěšská je jen na Bookingu).
 
 ## Nedělní přehled
 S `TYDENNI_PREHLED=ano` přijde každou neděli v `TYDENNI_PREHLED_HODINA` (19:00) přehled za posledních 7 dní: kolik zpráv

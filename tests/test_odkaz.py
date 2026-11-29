@@ -68,3 +68,12 @@ def test_model_odkazy_nevidi(odkaz):
     _, text = znalosti.apartman_podle_smoobu_id("100")
     assert "airbnb.com" not in text and "booking.com" not in text and "odkazy" not in text
     assert "wifi" in text  # zbytek znalostní báze zůstal
+
+
+def test_platforma_kde_byt_neni_se_nezobrazi(odkaz):
+    svet = odkaz
+    dva = svet.byt_soubor.parent / "testbyt-dva.yaml"
+    dva.write_text(dva.read_text().replace('airbnb: "https://www.airbnb.com/rooms/222"', 'airbnb: "není"')
+                   .replace('booking: ""', f'booking: "{BOOKING}"'))
+    _, z = _odkaz(svet, "/odkaz dve")
+    assert "Airbnb" not in z["text"] and f"Booking: {BOOKING}" in z["text"]

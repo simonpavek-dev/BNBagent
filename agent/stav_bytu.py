@@ -148,7 +148,8 @@ def odkaz(db, prikaz_id, dotaz):
         soubor, byt = nalezene[0]
         odkazy = byt.get("odkazy") or {}
         radky = [f"{nazev}: {str(odkazy.get(klic) or '').strip() or 'není uložený (odkazy.' + klic + ' ve znalostní bázi)'}"
-                 for klic, nazev in (("airbnb", "Airbnb"), ("booking", "Booking"))]
+                 for klic, nazev in (("airbnb", "Airbnb"), ("booking", "Booking"))
+                 if _klic(odkazy.get(klic)) != "neni"]  # „není“ = byt na té platformě vůbec není → řádek vynechat
         zprava = (f"🔗 {byt.get('nazev') or soubor}\n" + "\n".join(radky)
                   + f"\n\n(Zpráva se za {ODKAZ_SMAZAT_PO_MINUTACH} minut smaže i s příkazem.)")
     _naplanuj_smazani(db, [prikaz_id, oznameni.posli_hned(zprava, odpoved_na=prikaz_id)], ODKAZ_SMAZAT_PO_MINUTACH)
