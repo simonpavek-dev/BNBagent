@@ -87,3 +87,17 @@ Ve Smoobu: po odjezdu napsali 3 z 31 hostů z Airbnb (nejpozději za 7 dní), z 
 Výsledek: **1** – host napíše na Airbnb (do staré konverzace nebo nové zprávy) a odkáže se na číslo rezervace, které si
 má podle zprávy uložit; hostitelé ověří ve Smoobu a pošlou speciální nabídku. Text odstavce je v `obecne.yaml` na
 serveru (`sablona_slevy_na_dalsi_pobyt`). Sleva dál jen hostům z Airbnb (D6). Varianta 2 (kódy + tabulka) zrušena.
+
+## D9 – Odpovědi z reportu „kde vás Vasil potřeboval“ (rozhodnuto 29. 11. 2026)
+- **Dřívější check-in** (i automatická žádost Bookingu „I'd like to request check-in at …“): Vasil odpoví sám –
+  od 15:00, když bude byt v den příjezdu připravený dřív, dáme vědět a je to zdarma; potvrzují jen hostitelé (nabídka
+  ke schválení po úklidu, `uklidy._nabidni_drivejsi_checkin`). Úschovnu zmíní jen na dotaz na kufry.
+- **Peníze:** platba jen přes platformu, na místě se nic nevybírá (ani kauce) – Vasil odpoví sám; refundace a změny
+  rezervace dál vždy hostitelé.
+- **Pozdní check-out a poruchy:** vždy hostitelé.
+- **Vybavení:** Školská – 5. a 6. host na gauči v obýváku, ručníky vždy; Sokolská – TV funguje, Netflix není v ceně;
+  Vojtěšská – 1kk (vpravo) a 2kk max. 2 hosté, 2+1 max. 4, ručníky jsou, polštáře navíc nenabízíme.
+Zapsáno do znalostní báze na serveru (`obecne.yaml` a byty; záloha `data/zaloha-kb-2026-11-29`), ověřeno příkazem
+`zkouska` (dřívější check-in a platba → odpověď sám, pozdní check-out → eskalace).
+Otevřené: topení (Petrská, Školská), postup ke keyboxu (Sokolská), nonstop kontakt a náhradní klíč, patro Vojtěšská
+1kk/2kk, faktury.
