@@ -27,7 +27,7 @@ if [ "${2:-}" = "--prvni" ]; then
 fi
 
 if [ "${2:-}" != "--prvni" ]; then
-  # znalostní bázi může Vasil upravit i z Telegramu (na serveru) – novější soubory ze serveru nejdřív stáhnout sem
+  # znalostní bázi může Conrad upravit i z Telegramu (na serveru) – novější soubory ze serveru nejdřív stáhnout sem
   echo "→ Stahuji změny znalostní báze provedené na serveru…"
   rsync -au --existing "$CIL:$ADRESAR/znalostni-baze/" znalostni-baze/
   rsync -au --existing "$CIL:$ADRESAR/poznamky-k-hostum.yaml" poznamky-k-hostum.yaml

@@ -115,26 +115,26 @@ Když host ten den už od nás zprávu na stejné téma dostal (třeba automatic
 vědět – ve Smoobu proto vypněte automatické zprávy č. 5 a 6 z `navody/automaticke-zpravy.md`.
 
 ## Příkaz /status – stav bytů a kódy
-S `PRIKAZ_STATUS=ano` stačí ve skupině napsat `/status` a Vasil hned pošle stav všech bytů – 🔴 obsazeno (do kdy),
+S `PRIKAZ_STATUS=ano` stačí ve skupině napsat `/status` a Conrad hned pošle stav všech bytů – 🔴 obsazeno (do kdy),
 🟡 dnes odjezd / příjezd, 🟢 volno (do dalšího příjezdu) – a kódy ke dveřím: 🚪 dům (znalostní báze) a 🔑 byt (kód, který
 je teď na keyboxu, z aplikace úklidů; v den úklidu i kód platný do úklidu). Zpráva se po 15 minutách smaže i s příkazem,
 aby kódy nezůstaly v historii skupiny. Funguje jen ve vaší skupině.
 
 ## Příkaz /odkaz – inzerát bytu na Airbnb a Bookingu
 S `PRIKAZ_ODKAZ=ano` stačí ve skupině napsat `/odkaz` a název bytu (stačí část, bez diakritiky – `/odkaz skolska`,
-`/odkaz vojtesska 1kk`, `/odkaz 2+1`) a Vasil pošle odkaz na inzerát na Airbnb a na Bookingu. Zpráva se po 10 minutách
+`/odkaz vojtesska 1kk`, `/odkaz 2+1`) a Conrad pošle odkaz na inzerát na Airbnb a na Bookingu. Zpráva se po 10 minutách
 smaže i s příkazem. Odkazy jsou u bytu ve znalostní bázi (`odkazy.airbnb`, `odkazy.booking`); model je nevidí, takže
 hostovi nikdy nepošle odkaz na jinou platformu. Hodnota „není“ = byt na té platformě není a řádek se vynechá
 (Vojtěšská je jen na Bookingu).
 
 ## Nedělní přehled
 S `TYDENNI_PREHLED=ano` přijde každou neděli v `TYDENNI_PREHLED_HODINA` (19:00) přehled za posledních 7 dní: kolik zpráv
-přišlo a kolik jich Vasil vyřídil sám, kde vás potřeboval (dotaz hosta, proč to nezvládl, jak to dopadlo) a doporučení,
-co doplnit do znalostní báze, aby to příště zvládl sám – i s hotovou větou „Vasile, do … doplň: …“. Věci, o kterých
+přišlo a kolik jich Conrad vyřídil sám, kde vás potřeboval (dotaz hosta, proč to nezvládl, jak to dopadlo) a doporučení,
+co doplnit do znalostní báze, aby to příště zvládl sám – i s hotovou větou „Conrade, do … doplň: …“. Věci, o kterých
 musíte rozhodnout vy (slevy, stížnosti, výjimky), doplnit nedoporučí. Kdykoli na požádání: příkaz `/prehled`.
 
 ## Hlídání Sněmovny
-S `HLIDANI_LEGISLATIVY=ano` Vasil hlídá Poslaneckou sněmovnu (otevřená data psp.cz) kvůli všemu, co může omezit krátkodobé
+S `HLIDANI_LEGISLATIVY=ano` Conrad hlídá Poslaneckou sněmovnu (otevřená data psp.cz) kvůli všemu, co může omezit krátkodobé
 ubytování: eTurista a evidence hostů, registrace bytů (i nařízení EU 2024/1028), limit nocí a regulace obcemi, kolaudace
 a změna užívání, pravomoci Prahy, poplatek z pobytu, SVJ. Data stahuje v `LEGISLATIVA_HODINY` (7 a 19 h), u každého
 návrhu zákona prohledá jeho plný text (PDF) a stenozáznamy jednání; model shrne jen to, kde se témata opravdu objeví.
@@ -155,19 +155,19 @@ nepíše), např.:
 1. Pizza Test – ⭐ 4.8 (2 000) · 🚶 4 min · 🕒 11:00–23:00
 https://maps.google.com/?cid=…
 ```
-Když nic nevyhoví, Vasil se zeptá vás. Klíč: console.cloud.google.com → APIs & Services → zapnout **Places API (New)**
+Když nic nevyhoví, Conrad se zeptá vás. Klíč: console.cloud.google.com → APIs & Services → zapnout **Places API (New)**
 → Credentials → API key (omezit jen na Places API). Cena 35 $ za 1 000 dotazů, prvních 1 000 měsíčně zdarma.
 
 ## Hlášení automatických odpovědí
 S `HLASIT_AUTOMATICKE_ODPOVEDI=ano` přijde po každé odpovědi, kterou agent v ostrém režimu poslal sám, do skupiny
-„✅ Vasil odpověděl hostovi sám“ se zprávou hosta i odpovědí – máte přehled a můžete případně opravit ručně.
+„✅ Conrad odpověděl hostovi sám“ se zprávou hosta i odpovědí – máte přehled a můžete případně opravit ručně.
 
 ## Pojistka proti zacyklení
 V ostrém režimu agent jedné rezervaci pošle sám nejvýš 4 odpovědi za 24 hodin. Další odpověď dostanou hostitelé
 ke schválení („🔔 ZKONTROLUJ ODPOVĚĎ“), aby si agent s hostem (nebo s jiným robotem) nepsali donekonečna.
 
 ## Modely Claude
-Odpovědi hostům, překlady, chat s Vasilem a přehledy: **Claude Opus 5.5** (`MODEL`); jednoduché zprávy hostů (díky, ok,
+Odpovědi hostům, překlady, chat s Conradem a přehledy: **Claude Opus 5.5** (`MODEL`); jednoduché zprávy hostů (díky, ok,
 čas příjezdu – s `LEVNEJSI_MODEL_PRO_JEDNODUCHE=ano`): **Claude Sonnet 5.5** (`MODEL_JEDNODUCHE`). Hloubka uvažování
 `EFFORT=medium`. Když model požadavek odmítne, API ho samo zkusí na záložním modelu. Cena každého volání (i s modelem)
 je v `data/naklady.jsonl`.
@@ -177,11 +177,11 @@ je v `data/naklady.jsonl`.
 - `LEVNEJSI_MODEL_PRO_JEDNODUCHE=ano`: krátké zprávy bez otázky a prosby (např. čas příjezdu) vyřídí `MODEL_JEDNODUCHE`.
 
 ## Ovládání přes Telegram
-Ve skupině stačí Vasila oslovit – zpráva začínající „Vasile“ (nebo zmínka @bota či odpověď na jeho zprávu):
-- „Vasile, jaké kódy teď posíláš?“ · „Vasile, kdo přijíždí tento týden?“ · „Vasile, jak je na tom Petrská s úklidem?“
-- „Vasile, do Školské doplň, že je tam kávovar na kapsle Nespresso.“ (upraví znalostní bázi, ukáže změnu)
-- „Vasile, napiš hostovi ve Vojtěšské 2+1, že…“ (připraví návrh – odešle se až po ✅)
-Ostatní zprávy ve skupině Vasil ignoruje. Změny znalostní báze z Telegramu jsou na serveru;
+Ve skupině stačí Conrada oslovit – zpráva začínající „Conrade“, „Conrad“ nebo „Konrade“ (nebo zmínka @bota či odpověď na jeho zprávu):
+- „Conrade, jaké kódy teď posíláš?“ · „Conrade, kdo přijíždí tento týden?“ · „Conrade, jak je na tom Petrská s úklidem?“
+- „Conrade, do Školské doplň, že je tam kávovar na kapsle Nespresso.“ (upraví znalostní bázi, ukáže změnu)
+- „Conrade, napiš hostovi ve Vojtěšské 2+1, že…“ (připraví návrh – odešle se až po ✅)
+Ostatní zprávy ve skupině Conrad ignoruje. Změny znalostní báze z Telegramu jsou na serveru;
 `server/nahrat-na-server.sh` si je před nahráním stáhne zpět.
 
 ## Kde bude agent běžet

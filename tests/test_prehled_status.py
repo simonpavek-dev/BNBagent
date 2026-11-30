@@ -1,5 +1,5 @@
 """Příkaz /status (PRIKAZ_STATUS): stav bytů a kódy ke dveřím, zpráva se po 15 minutách smaže.
-Nedělní přehled (TYDENNI_PREHLED): kde Vasil za týden potřeboval hostitele a co doplnit do znalostní báze.
+Nedělní přehled (TYDENNI_PREHLED): kde Conrad za týden potřeboval hostitele a co doplnit do znalostní báze.
 Všechna data jsou smyšlená."""
 from datetime import datetime, timedelta
 
@@ -131,7 +131,7 @@ def prehled(svet, monkeypatch):
     monkeypatch.setattr(config, "TYDENNI_PREHLED_HODINA", 19)
     svet.model.odpovedi["týdenní přehled"] = {
         "doporuceni": [{"byt": "Testbyt", "co_doplnit": "Jestli je k dispozici dětská postýlka.",
-                        "proc": "Ptali se na ni 2 hosté.", "veta_pro_vasila": "Vasile, do Testbytu doplň: postýlka je ve skříni."}],
+                        "proc": "Ptali se na ni 2 hosté.", "veta_pro_conrada": "Conrade, do Testbytu doplň: postýlka je ve skříni."}],
         "nechat_na_hostitelich": ["Slevy"], "shrnuti": "Klidný týden."}
     return svet
 
@@ -165,7 +165,7 @@ def test_nedelni_prehled_s_pripady_a_doporucenim(prehled):
     svet.cyklus()
     [z] = _prehledy(svet)
     for co in ("Do you have a baby crib?", "Can we get a discount?", "Ve znalostní bázi není postýlka.",
-               "Vasile, do Testbytu doplň: postýlka je ve skříni.", "Slevy"):
+               "Conrade, do Testbytu doplň: postýlka je ve skříni.", "Slevy"):
         assert co in z["text"], co
     assert "Old question" not in z["text"]
     [volani] = [v for v in svet.model.volani if v["ucel"] == "týdenní přehled"]

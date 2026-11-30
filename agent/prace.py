@@ -260,7 +260,7 @@ def _upozorni(db, r, zprava, v, odeslano, host_text=None):
     if v["rozhodnuti"] == "odpovedet" and odeslano:
         log.info("Odpovězeno automaticky: %s", hlavicka)
         if config.HLASIT_AUTOMATICKE_ODPOVEDI:
-            oznameni.posli(f"✅ Vasil odpověděl hostovi sám\n{hlavicka}\n\nHost napsal:\n{host_text}\n\n"
+            oznameni.posli(f"✅ Conrad odpověděl hostovi sám\n{hlavicka}\n\nHost napsal:\n{host_text}\n\n"
                            f"Odpověď:\n{v['odpoved_hostovi']}")
         return
 
@@ -385,7 +385,7 @@ def priprav_prijezdy(smoobu, db, den=None):
                                                     smoobu_id=str((r.get("apartment") or {}).get("id"))))
         if not v["poslat"] and v.get("zprava"):  # ve znalostní bázi chybí údaj – návrh s mezerami pro hostitele
             oznameni.posli(f"⚠️ Instrukce k příjezdu NEJDE poslat – {v['duvod']}. Doplň údaj do znalostní báze "
-                           f"(třeba „Vasile, …“) a instrukce pošli sám:\n{_hlavicka(r)}\n\n{v['zprava']}")
+                           f"(třeba „Conrade, …“) a instrukce pošli sám:\n{_hlavicka(r)}\n\n{v['zprava']}")
             continue
         if not v["poslat"]:
             oznameni.posli(f"ℹ️ Instrukce k příjezdu neposílám: {v['duvod']}\n{_hlavicka(r)}")

@@ -40,7 +40,7 @@ def test_cela_zprava_bez_upozorneni(svet):
     assert svet.db.conn.execute("SELECT zkraceno FROM odchozi").fetchone()[0] == 0
 
 
-def test_vasil_vidi_zkracene_zpravy(svet):
+def test_agent_vidi_zkracene_zpravy(svet):
     navrh_id = _navrh(svet, "Hi! Here are your check-in details. Keybox code: 4242.")
     svet.smoobu.orez_ulozenych = 20
     svet.telegram.klikni(svet.smoobu, svet.db, "odeslat", navrh_id)

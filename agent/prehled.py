@@ -1,4 +1,4 @@
-"""Nedělní přehled pro hostitele (přepínač TYDENNI_PREHLED): na co Vasil za posledních 7 dní potřeboval hostitele
+"""Nedělní přehled pro hostitele (přepínač TYDENNI_PREHLED): na co Conrad za posledních 7 dní potřeboval hostitele
 a jaké informace mu chybí ve znalostní bázi, aby to příště zvládl sám.
 
 Čísla a seznam případů (eskalace, odpovědi zastavené kontrolou, návrhy přepsané ✏️ nebo zahozené) skládá kód
@@ -32,7 +32,7 @@ def _byt(hlavicka):
 
 
 def pripady(db, od):
-    """Případy od `od` (ISO čas), kdy Vasil potřeboval hostitele, od nejstaršího."""
+    """Případy od `od` (ISO čas), kdy Conrad potřeboval hostitele, od nejstaršího."""
     navrhy = db.conn.execute(
         "SELECT id, reservation_id, message_id, text, stav, cas FROM navrhy WHERE cas >= ? ORDER BY id", (od,)).fetchall()
     out = []
@@ -61,7 +61,7 @@ def pripady(db, od):
             nahrada = next((n for n in navrhy if n[0] > navrh[0] and n[1] == rid and not n[2]), None)
             napsal = nahrada[3] if nahrada else None
         out.append({"typ": typ, "cas": cas, "byt": _byt(d.get("hlavicka")), "zprava_hosta": d.get("zprava_hosta") or "",
-                    "duvod": d.get("kontrola") or d.get("duvod") or "", "navrh_vasila": d.get("navrh_pro_hostitele") or "",
+                    "duvod": d.get("kontrola") or d.get("duvod") or "", "navrh_conrada": d.get("navrh_pro_hostitele") or "",
                     "stav": stav, "hostitel_napsal": napsal})
     return out[-MAX_PRIPADU:]
 
@@ -78,7 +78,7 @@ def _kontext_pro_model(seznam):
     radky = []
     for i, p in enumerate(seznam, 1):
         radky.append(f"{i}. [{p['typ']}] byt: {p['byt']}\nHost napsal: {_zkrat(p['zprava_hosta'], 600)}\n"
-                     f"Proč Vasil nevěděl / co se stalo: {p['duvod']}\nVasilův návrh pro hostitele: {p['navrh_vasila']}"
+                     f"Proč Conrad nevěděl / co se stalo: {p['duvod']}\nConradův návrh pro hostitele: {p['navrh_conrada']}"
                      + (f"\nHostitel hostovi nakonec napsal: {_zkrat(p['hostitel_napsal'], 600)}" if p["hostitel_napsal"] else ""))
     return "PŘÍPADY Z POSLEDNÍHO TÝDNE:\n\n" + "\n\n".join(radky)
 
@@ -108,11 +108,11 @@ def sestav(db, ted=None):
     celkem, sam = _pocty(db, od_iso)
     druhy = Counter(p["typ"] for p in seznam)
     text = (f"📊 TÝDENNÍ PŘEHLED {od.day}. {od.month}. – {ted.day}. {ted.month}.\n"
-            f"Zprávy hostů: {celkem} · Vasil odpověděl sám: {sam} · potřeboval vás: {druhy['eskalace']}"
+            f"Zprávy hostů: {celkem} · Conrad odpověděl sám: {sam} · potřeboval vás: {druhy['eskalace']}"
             f" · zastavila kontrola: {druhy['kontrola']} · návrhy přepsané: {druhy['přepsáno']}, zahozené: {druhy['zahozeno']}")
     if not seznam:
-        return text + "\n\n✅ Tento týden vás Vasil nepotřeboval – všechno vyřídil sám."
-    text += f"\n\n🔔 Kde vás Vasil potřeboval ({len(seznam)}):"
+        return text + "\n\n✅ Tento týden vás Conrad nepotřeboval – všechno vyřídil sám."
+    text += f"\n\n🔔 Kde vás Conrad potřeboval ({len(seznam)}):"
     for i, p in enumerate(seznam, 1):
         kdy = datetime.fromisoformat(p["cas"])
         text += (f"\n{i}. {p['byt']} · {DNY[kdy.weekday()]} {kdy.day}. {kdy.month}. – „{_zkrat(p['zprava_hosta'], MAX_TEXT)}“"
@@ -127,7 +127,7 @@ def sestav(db, ted=None):
     if vysledek.get("doporuceni"):
         text += "\n\n💡 Co doplnit, aby to příště zvládl sám:"
         for d in vysledek["doporuceni"]:
-            text += f"\n• {d['byt']} – {d['co_doplnit']} ({d['proc']})\n  Stačí napsat: „{d['veta_pro_vasila']}“"
+            text += f"\n• {d['byt']} – {d['co_doplnit']} ({d['proc']})\n  Stačí napsat: „{d['veta_pro_conrada']}“"
     else:
         text += "\n\n💡 Ve znalostní bázi nic nechybí – šlo o věci, které musíte rozhodnout vy."
     if vysledek.get("nechat_na_hostitelich"):

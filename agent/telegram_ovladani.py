@@ -39,13 +39,13 @@ def _jmeno(uzivatel):
     return " ".join(x for x in (u.get("first_name"), u.get("last_name")) if x) or u.get("username") or ""
 
 
-def _pokyn_pro_vasila(msg, text):
-    """Text pokynu, když je zpráva určená Vasilovi: začíná oslovením „Vasile“/„Vasil“, zmíní @bota,
+def _pokyn_pro_agenta(msg, text):
+    """Text pokynu, když je zpráva určená agentovi: začíná oslovením „Conrade“/„Conrad“ (i „Konrade“), zmíní @bota,
     odpovídá na jeho zprávu, nebo přišla v soukromém chatu. Jinak None."""
     if not text:
         return None
     bez_diakritiky = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    m = re.match(r"\s*(@\w*bot\b|vasil[ei]?\b)[\s,:!-]*", bez_diakritiky)
+    m = re.match(r"\s*(@\w*bot\b|[ck]onrade?\b)[\s,:!-]*", bez_diakritiky)
     if m:
         return text[m.end():].strip() or "Ahoj"
     if "@" in text and "bot" in bez_diakritiky and re.search(r"@\w*bot\b", bez_diakritiky):
@@ -96,7 +96,7 @@ def _kliknuti(smoobu, db, cq):
 
 PRIKAZY = [("status", "Stav bytů a kódy ke dveřím (zpráva se po 15 min smaže)"),
            ("odkaz", "Odkaz na Airbnb a Booking – /odkaz název bytu (smaže se po 10 min)"),
-           ("prehled", "Přehled týdne: kde vás Vasil potřeboval a co doplnit"),
+           ("prehled", "Přehled týdne: kde vás Conrad potřeboval a co doplnit"),
            ("zrusit", "Zrušit rozpracovanou úpravu návrhu")]
 
 
@@ -106,7 +106,7 @@ def _zprava(smoobu, db, msg):
     text = (msg.get("text") or "").strip()
     klic = _klic_upravy(msg.get("from"))
     upravuje = db.nastaveni(klic, "")
-    # příkaz nikdy není text pro hosta, ani během ✏️ úpravy; ve skupině Telegram posílá „/status@Vasilbnb_bot“
+    # příkaz nikdy není text pro hosta, ani během ✏️ úpravy; ve skupině Telegram posílá „/status@<jméno_bota>“
     prikaz = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
     if prikaz == "/zrusit":
         db.uloz_nastaveni(klic, "")
@@ -130,7 +130,7 @@ def _zprava(smoobu, db, msg):
         return
     if not upravuje or not text:
         # ve skupině si spolu můžete normálně psát – bot reaguje jen na ✏️ Upravit a na zprávy určené jemu
-        pokyn = _pokyn_pro_vasila(msg, text) if config.CHAT_PRES_TELEGRAM else None
+        pokyn = _pokyn_pro_agenta(msg, text) if config.CHAT_PRES_TELEGRAM else None
         if pokyn:
             oznameni.akce_psani()
             odpoved = spravce.odpovez(db, f"{_jmeno(msg.get('from')) or 'Hostitel'}: {pokyn}")
