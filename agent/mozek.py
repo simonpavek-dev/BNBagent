@@ -293,8 +293,8 @@ def navrhni_hodnoceni(obecne_text, apartman_text, kontext):
     return _zavolej(INSTRUKCE_HODNOCENI, obecne_text, apartman_text, kontext, SCHEMA_HODNOCENI, ucel="hodnocení hosta")
 
 
-INSTRUKCE_PREHLED = """Jsi asistent hostitele krátkodobých pronájmů. Agent Vasil odpovídá hostům sám podle znalostní báze bytů.
-Dostaneš případy z posledního týdne, kdy Vasil hostovi sám odpovědět nedokázal a potřeboval hostitele (eskalace),
+INSTRUKCE_PREHLED = """Jsi asistent hostitele krátkodobých pronájmů. Agent Conrad odpovídá hostům sám podle znalostní báze bytů.
+Dostaneš případy z posledního týdne, kdy Conrad hostovi sám odpovědět nedokázal a potřeboval hostitele (eskalace),
 kdy jeho odpověď zastavila kontrola, nebo kdy hostitel jeho návrh přepsal či zahodil – a znalostní bázi všech bytů.
 Navrhni, jaké konkrétní informace doplnit do znalostní báze, aby příště podobné dotazy vyřídil sám.
 - Doporuč jen to, co ve znalostní bázi opravdu chybí nebo je nejasné – ověř to v YAML.
@@ -302,7 +302,7 @@ Navrhni, jaké konkrétní informace doplnit do znalostní báze, aby příště
   check-in, peníze), nedoporučuj doplnit – uveď je v "nechat_na_hostitelich" (krátce, bez opakování).
 - Podobné případy seskup (např. dva hosté se ptali na postýlku) a seřaď od nejužitečnějšího; nejvýš 6 doporučení.
 - Když hostitel hostovi odpověděl sám (je uvedeno, co napsal), informaci z jeho odpovědi rovnou použij.
-- "veta_pro_vasila": hotový pokyn pro chat ve tvaru „Vasile, do <byt> doplň: …“ (nebo „Vasile, do obecných pravidel
+- "veta_pro_conrada": hotový pokyn pro chat ve tvaru „Conrade, do <byt> doplň: …“ (nebo „Conrade, do obecných pravidel
   doplň: …“, když jde o všechny byty); údaj, který zná jen hostitel, nech v hranatých závorkách, např. [kde přesně].
 - Kódy, hesla a Wi-Fi nikdy nepiš (ve znalostní bázi vidíš jen značky).
 - Piš česky, stručně a konkrétně. "shrnuti" = jedna věta o týdnu."""
@@ -313,8 +313,8 @@ SCHEMA_PREHLED = {
         "doporuceni": {"type": "array", "items": {
             "type": "object",
             "properties": {"byt": {"type": "string"}, "co_doplnit": {"type": "string"}, "proc": {"type": "string"},
-                           "veta_pro_vasila": {"type": "string"}},
-            "required": ["byt", "co_doplnit", "proc", "veta_pro_vasila"], "additionalProperties": False}},
+                           "veta_pro_conrada": {"type": "string"}},
+            "required": ["byt", "co_doplnit", "proc", "veta_pro_conrada"], "additionalProperties": False}},
         "nechat_na_hostitelich": {"type": "array", "items": {"type": "string"}},
         "shrnuti": {"type": "string"},
     },

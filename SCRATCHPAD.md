@@ -3,6 +3,8 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.6 (větev `p4-6-conrad`): agent přejmenován Vasil → **Conrad** (D11): oslovení „Conrade/Conrad/Konrade“,
+  texty ve skupině, chat zná své jméno, jméno bota v Telegramu přes setMyName; @Vasilbnb_bot zůstává.
 - P4.5 (větev `p4-5-modely-a-bez-odpovedi`): Opus 5 → **Opus 5.5**, Sonnet 5 → **Sonnet 5.5**, `EFFORT=medium`,
   záložní model (`mozek.vytvor`, `NOVE_MODELY`) u všech volání vč. chatu a překladů, ceník a model v `naklady.jsonl`.
   Na zprávy, které nic nechtějí (díky, ok, rozloučení), Vasil neodpovídá – pravidlo i model; čas příjezdu potvrdí.

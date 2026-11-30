@@ -272,10 +272,10 @@ def test_tyden_hostitelu_status_a_nedelni_prehled(scenar):
     svet.smoobu.pridej_rezervaci("R1", (PONDELI + timedelta(days=10)).date(), (PONDELI + timedelta(days=12)).date())
     svet.model.odpovedi["týdenní přehled"] = {
         "doporuceni": [{"byt": "Testbyt", "co_doplnit": "Dětská postýlka.", "proc": "ptal se host",
-                        "veta_pro_vasila": "Vasile, do Testbytu doplň: postýlka [ano/ne, kde]."}],
+                        "veta_pro_conrada": "Conrade, do Testbytu doplň: postýlka [ano/ne, kde]."}],
         "nechat_na_hostitelich": [], "shrnuti": "Klidný týden."}
 
-    # Po – host se ptá na něco, co ve znalostní bázi není → Vasil se doptá
+    # Po – host se ptá na něco, co ve znalostní bázi není → Conrad se doptá
     svet.smoobu.napis_host("R1", "Do you have a baby crib?")
     svet.model.odpovez(rozhodnuti="eskalovat", text="We will check and get back to you.", navrh="Postýlka – nevím.")
     do_casu(svet, PONDELI.replace(minute=30))
@@ -303,7 +303,7 @@ def test_tyden_hostitelu_status_a_nedelni_prehled(scenar):
     do_casu(svet, ne.replace(hour=18), krok=3600)
     do_casu(svet, ne.replace(hour=19, minute=30))
     [prehled] = [z for z in svet.telegram.zpravy if "TÝDENNÍ PŘEHLED" in z["text"]]
-    assert "Do you have a baby crib?" in prehled["text"] and "Vasile, do Testbytu doplň" in prehled["text"]
+    assert "Do you have a baby crib?" in prehled["text"] and "Conrade, do Testbytu doplň" in prehled["text"]
     # Sněmovna: úvodní přehled hned v pondělí, v pondělí příští týden souhrn (tady už neběží)
     [snemovna] = [z for z in svet.telegram.zpravy if "HLÍDÁNÍ SNĚMOVNY" in z["text"]]
     assert "Tisk 106" in snemovna["text"]

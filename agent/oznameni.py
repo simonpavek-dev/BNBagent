@@ -37,7 +37,7 @@ def telegram_zapnuty():
 
 
 def akce_psani():
-    """Ukáže ve skupině „Vasil píše…“, než připraví odpověď."""
+    """Ukáže ve skupině „Conrad píše…“, než připraví odpověď."""
     try:
         _api("sendChatAction", chat_id=config.TELEGRAM_CHAT_ID, action="typing")
     except requests.RequestException:

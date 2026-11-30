@@ -52,7 +52,7 @@ TEMATA = {  # téma → regulární výraz (hledá se v textu tisků a stenozáz
 # ---------------------------------------------------------------- stahování a data psp.cz
 
 def _stahni(url, timeout=120):
-    odpoved = requests.get(url, timeout=timeout, headers={"User-Agent": "Vasil-agent (hlidani legislativy, kratkodobe ubytovani)"})
+    odpoved = requests.get(url, timeout=timeout, headers={"User-Agent": "Conrad-agent (hlidani legislativy, kratkodobe ubytovani)"})
     odpoved.raise_for_status()
     return odpoved.content
 

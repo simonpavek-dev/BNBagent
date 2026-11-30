@@ -1,9 +1,9 @@
-"""Export pro analýzu „co Vasil neví a na co potřebuje hostitele“. Jen čte – nic nemění a nic neposílá.
+"""Export pro analýzu „co Conrad (dřív Vasil) neví a na co potřebuje hostitele“. Jen čte – nic nemění a nic neposílá.
 
 Spouští se z Macu, výsledek (JSON) se uloží na plochu:
 
   curl -fsSL https://raw.githubusercontent.com/simonpavek-dev/BNBagent/p3-4-analyza/server/export_analyzy.py \
-    | ssh root@IP_SERVERU "cd /opt/airbnb-agent && .venv/bin/python -B -" > ~/Desktop/vasil-export.json
+    | ssh root@IP_SERVERU "cd /opt/airbnb-agent && .venv/bin/python -B -" > ~/Desktop/conrad-export.json
 
 V exportu: eskalace a návrhy, které hostitel upravil (✏️) nebo zahodil, i s tím, co hostitel hostovi nakonec napsal
 ve Smoobu; změny znalostní báze přes Telegram; naše zprávy po odjezdu (jestli chodí automatické zprávy Smoobu č. 5
@@ -260,7 +260,7 @@ def _od_vasila(text, nase):
 
 
 def _nase_dalsi_zpravy(zpravy, zprava_hosta, nase, anon, rid):
-    """Naše zprávy ve Smoobu po zprávě hosta (do jeho další zprávy) – od Vasila, nebo ruční / automatické."""
+    """Naše zprávy ve Smoobu po zprávě hosta (do jeho další zprávy) – od agenta (Conrad, dřív Vasil), nebo ruční / automatické."""
     cil = _normalizuj(zprava_hosta)
     index = None
     for i, m in enumerate(zpravy):
@@ -339,7 +339,7 @@ def export(koren, smoobu=None, dnes=None):
             anon.pridej_jmeno(u["reservation_id"], _casti_hlavicky(d.get("hlavicka"))[1])
     _prirad_navrhy(rozhodnuti, db["navrhy"])
 
-    nase = {}  # rezervace → naše texty (návrhy, odeslané zprávy) pro poznání Vasilových zpráv ve Smoobu
+    nase = {}  # rezervace → naše texty (návrhy, odeslané zprávy) pro poznání zpráv agenta ve Smoobu
     for r in rozhodnuti:
         nase.setdefault(r["rid"], []).append(_normalizuj(r.get("odpoved_hostovi")))
     for n in db["navrhy"] + db["odchozi"]:

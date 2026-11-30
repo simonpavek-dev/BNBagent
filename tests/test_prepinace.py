@@ -97,7 +97,7 @@ def test_chat_pres_telegram(svet, monkeypatch, zapnuto):
     monkeypatch.setattr(spravce, "odpovez", lambda db, text: dotazy.append(text) or "Odpověď")
     telegram_ovladani._zprava(svet.smoobu, svet.db, {"chat": {"id": svet.telegram.CHAT, "type": "group"},
                                                      "from": {"id": 1, "first_name": "Tester"},
-                                                     "text": "Vasile, jaké máš kódy?", "message_id": 5})
+                                                     "text": "Conrade, jaké máš kódy?", "message_id": 5})
     assert bool(dotazy) is zapnuto
 
 

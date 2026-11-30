@@ -107,3 +107,10 @@ Modely: A) přejít na Claude Opus 5.5 + Sonnet 5.5 (o 20 % levnější, nověj�
 A) stejným modelem jako odpovědi, B) Haiku 5.5 (úspora ~1 USD/měsíc). Výsledek: **A** a **A**, `EFFORT=medium`.
 Zprávy, které nevyžadují odpověď (díky, ok, 👍, rozloučení, potvrzení domluveného): Vasil neodpovídá (stav
 „neodpovidat“, do skupiny nic). Oznámený čas příjezdu dál krátce potvrdí. Dřív za 30 dní 25 odpovědí na čisté díky.
+
+## D11 – Agent se jmenuje Conrad (rozhodnuto 30. 11. 2026)
+Vasil přejmenován na **Conrad**. Ve skupině reaguje na „Conrade, …“, „Conrad“ i „Konrade“ (a dál na @zmínku bota
+a odpověď na jeho zprávu); staré „Vasile, …“ už ignoruje (varianta „jen Conrade“, ne obě jména na přechod).
+Zobrazované jméno bota v Telegramu = „Conrad“ (setMyName); uživatelské jméno @Vasilbnb_bot zůstává – změnit jde jen
+v BotFatheru. Hostům se nic nemění (podpis „Rentys – Simon & Michael“). Klíče exportu pro analýzu (`od_vasila`,
+`navrh_vasila`) zůstávají kvůli kompatibilitě se staršími exporty.

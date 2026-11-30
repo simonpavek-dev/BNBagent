@@ -44,7 +44,7 @@ KONTROLA_KALENDARE = os.getenv("KONTROLA_KALENDARE", "ne").strip().lower() == "a
 NABIDKA_DRIVEJSIHO_CHECKINU = os.getenv("NABIDKA_DRIVEJSIHO_CHECKINU", "ne").strip().lower() == "ano"
 HLIDANI_UKLIDU_K_PRIJEZDU = os.getenv("HLIDANI_UKLIDU_K_PRIJEZDU", "ne").strip().lower() == "ano"  # ve 14:00 neuklizeno
 OPRAVA_KODU_PO_UKLIDU = os.getenv("OPRAVA_KODU_PO_UKLIDU", "ne").strip().lower() == "ano"  # D3 varianta B
-CHAT_PRES_TELEGRAM = os.getenv("CHAT_PRES_TELEGRAM", "ne").strip().lower() == "ano"        # „Vasile, …“ ve skupině
+CHAT_PRES_TELEGRAM = os.getenv("CHAT_PRES_TELEGRAM", "ne").strip().lower() == "ano"        # „Conrade, …“ ve skupině
 ZDVORILOSTI_BEZ_MODELU = os.getenv("ZDVORILOSTI_BEZ_MODELU", "ne").strip().lower() == "ano"
 LEVNEJSI_MODEL_PRO_JEDNODUCHE = os.getenv("LEVNEJSI_MODEL_PRO_JEDNODUCHE", "ne").strip().lower() == "ano"
 MODEL_JEDNODUCHE = os.getenv("MODEL_JEDNODUCHE", "claude-sonnet-5-5").strip()
@@ -68,7 +68,7 @@ PROSBA_O_HODNOCENI_HODINA = int(os.getenv("PROSBA_O_HODNOCENI_HODINA", "12"))
 PRIKAZ_STATUS = os.getenv("PRIKAZ_STATUS", "ne").strip().lower() == "ano"
 # ano = příkaz /odkaz <byt> v Telegramu: odkaz na inzerát bytu na Airbnb a Bookingu (zpráva se po 10 min smaže)
 PRIKAZ_ODKAZ = os.getenv("PRIKAZ_ODKAZ", "ne").strip().lower() == "ano"
-# ano = v neděli v TYDENNI_PREHLED_HODINA přehled týdne: kde Vasil potřeboval hostitele a co doplnit (i /prehled)
+# ano = v neděli v TYDENNI_PREHLED_HODINA přehled týdne: kde Conrad potřeboval hostitele a co doplnit (i /prehled)
 TYDENNI_PREHLED = os.getenv("TYDENNI_PREHLED", "ne").strip().lower() == "ano"
 TYDENNI_PREHLED_HODINA = int(os.getenv("TYDENNI_PREHLED_HODINA", "19"))
 # ano = hlídání Poslanecké sněmovny (legislativa.py): návrhy zákonů a jednání ke krátkodobému ubytování do skupiny
