@@ -129,14 +129,13 @@ def test_cesta_hosta_od_dotazu_po_odjezd(scenar):
     do_casu(svet, ut.replace(hour=11, minute=30))
     assert odeslane(svet, "new keybox code is 4444")
 
-    # Út 12:00 – poděkování vyřídí pravidlo bez modelu; na další díky po našem rozloučení už se neodpovídá
+    # Út 12:00 – poděkování nic nechce: pravidlo bez modelu, bez odpovědi (ani na další díky)
     volani, pocet = len(svet.model.volani), len(svet.smoobu.odeslane)
     svet.smoobu.napis_host("R1", "Thank you!")
     do_casu(svet, ut.replace(hour=12, minute=20))
-    assert len(svet.smoobu.odeslane) == pocet + 1
     svet.smoobu.napis_host("R1", "Thanks 👍")
     do_casu(svet, ut.replace(hour=12, minute=50))
-    assert len(svet.smoobu.odeslane) == pocet + 1 and len(svet.model.volani) == volani
+    assert len(svet.smoobu.odeslane) == pocet and len(svet.model.volani) == volani
 
     # Út 16:00 – po příjezdu Wi-Fi: model napíše značku, host dostane skutečné heslo
     do_casu(svet, ut.replace(hour=16))
@@ -163,9 +162,9 @@ def test_cesta_hosta_od_dotazu_po_odjezd(scenar):
     # Čt 12:00 – prosba o hodnocení: host během pobytu eskaloval (sleva) → sama neodejde, jen ke schválení
     do_casu(svet, (st + timedelta(days=1)).replace(hour=14))
     assert len(odeslane(svet, "grateful for a review")) == (1 if svet.rezim == "navrh" else 0)  # návrhy hned ✅
-    assert len(svet.smoobu.odeslane) == (8 if svet.rezim == "navrh" else 7)
+    assert len(svet.smoobu.odeslane) == (7 if svet.rezim == "navrh" else 6)
     hlaseni = [z for z in svet.telegram.zpravy if "odpověděl hostovi sám" in z["text"]]
-    assert len(hlaseni) == (3 if svet.rezim == "ostre" else 0)  # parkování, díky, Wi-Fi
+    assert len(hlaseni) == (2 if svet.rezim == "ostre" else 0)  # parkování, Wi-Fi
     zasady(svet)
 
 

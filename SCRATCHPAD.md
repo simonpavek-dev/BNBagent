@@ -3,6 +3,10 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.5 (větev `p4-5-modely-a-bez-odpovedi`): Opus 5 → **Opus 5.5**, Sonnet 5 → **Sonnet 5.5**, `EFFORT=medium`,
+  záložní model (`mozek.vytvor`, `NOVE_MODELY`) u všech volání vč. chatu a překladů, ceník a model v `naklady.jsonl`.
+  Na zprávy, které nic nechtějí (díky, ok, rozloučení), Vasil neodpovídá – pravidlo i model; čas příjezdu potvrdí.
+  Ověřeno naostro: 6 typických zpráv správně, ~0,055 USD/zpráva (dřív ~0,11).
 - P4.3 (větev `p4-3-odkaz`, `PRIKAZ_ODKAZ`): `/odkaz <byt>` – odkazy `odkazy.airbnb/booking` z YAML bytu (na serveru),
   hledání názvu bez diakritiky a po částech, smazání po 10 min; `znalosti._pro_model` blok `odkazy:` před modelem skrývá.
 - P4.2 (větev `p4-2-legislativa`, `HLIDANI_LEGISLATIVY`, `legislativa.py`): Sněmovna z otevřených dat psp.cz

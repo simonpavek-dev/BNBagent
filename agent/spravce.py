@@ -235,8 +235,8 @@ def odpovez(db, text_hostitele):
     kontext = (f"Dnes je {hodiny.ted():%d. %m. %Y %H:%M}. Režim agenta: {prace.rezim(db)}. "
                f"Soubory znalostní báze: {', '.join(seznam_souboru())}")
     for _ in range(MAX_KOL):
-        response = mozek.client().messages.create(
-            model=config.MODEL, max_tokens=16000,
+        response = mozek.vytvor(
+            config.MODEL, max_tokens=16000,
             cache_control={"type": "ephemeral"},  # každé další kolo s nástroji čte předchozí text z cache (~10× levněji)
             system=[{"type": "text", "text": INSTRUKCE}, {"type": "text", "text": kontext}],
             tools=NASTROJE, messages=messages,

@@ -166,8 +166,14 @@ S `HLASIT_AUTOMATICKE_ODPOVEDI=ano` přijde po každé odpovědi, kterou agent v
 V ostrém režimu agent jedné rezervaci pošle sám nejvýš 4 odpovědi za 24 hodin. Další odpověď dostanou hostitelé
 ke schválení („🔔 ZKONTROLUJ ODPOVĚĎ“), aby si agent s hostem (nebo s jiným robotem) nepsali donekonečna.
 
+## Modely Claude
+Odpovědi hostům, překlady, chat s Vasilem a přehledy: **Claude Opus 5.5** (`MODEL`); jednoduché zprávy hostů (díky, ok,
+čas příjezdu – s `LEVNEJSI_MODEL_PRO_JEDNODUCHE=ano`): **Claude Sonnet 5.5** (`MODEL_JEDNODUCHE`). Hloubka uvažování
+`EFFORT=medium`. Když model požadavek odmítne, API ho samo zkusí na záložním modelu. Cena každého volání (i s modelem)
+je v `data/naklady.jsonl`.
+
 ## Úspora tokenů
-- `ZDVORILOSTI_BEZ_MODELU=ano`: čisté „díky / 👍 / ok“ vyřídí pravidlo bez modelu (hotové věty v 8 jazycích).
+- `ZDVORILOSTI_BEZ_MODELU=ano`: čisté „díky / 👍 / ok“ vyřídí pravidlo bez modelu – bez odpovědi (nic nechtějí).
 - `LEVNEJSI_MODEL_PRO_JEDNODUCHE=ano`: krátké zprávy bez otázky a prosby (např. čas příjezdu) vyřídí `MODEL_JEDNODUCHE`.
 
 ## Ovládání přes Telegram

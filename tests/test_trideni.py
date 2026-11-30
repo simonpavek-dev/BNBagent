@@ -46,13 +46,13 @@ def _zprava_hosta(svet, text):
 
 def test_zapnuto_jednoducha_jde_na_levnejsi_model(svet, monkeypatch):
     monkeypatch.setattr(config, "LEVNEJSI_MODEL_PRO_JEDNODUCHE", True, raising=False)
-    monkeypatch.setattr(config, "MODEL_JEDNODUCHE", "claude-sonnet-5", raising=False)
-    assert _zprava_hosta(svet, "We'll arrive around 18:00, thank you!") == ["claude-sonnet-5"]
+    monkeypatch.setattr(config, "MODEL_JEDNODUCHE", "claude-sonnet-5-5", raising=False)
+    assert _zprava_hosta(svet, "We'll arrive around 18:00, thank you!") == ["claude-sonnet-5-5"]
 
 
 def test_zapnuto_slozita_jde_na_hlavni_model(svet, monkeypatch):
     monkeypatch.setattr(config, "LEVNEJSI_MODEL_PRO_JEDNODUCHE", True, raising=False)
-    monkeypatch.setattr(config, "MODEL_JEDNODUCHE", "claude-sonnet-5", raising=False)
+    monkeypatch.setattr(config, "MODEL_JEDNODUCHE", "claude-sonnet-5-5", raising=False)
     assert _zprava_hosta(svet, "Where can we park?") == [None]
 
 

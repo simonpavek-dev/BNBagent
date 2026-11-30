@@ -52,17 +52,6 @@ def test_po_automaticke_zprave_smoobu_bez_podpisu(zapnuto):
     assert _navrh_text(svet) == "You can park on the street."
 
 
-def test_zdvorilost_uprostred_konverzace_bez_podpisu(zapnuto, monkeypatch):
-    monkeypatch.setattr(config, "ZDVORILOSTI_BEZ_MODELU", True)
-    svet = zapnuto
-    _rezervace(svet)
-    svet.smoobu.napis_my("R1", "Here are the check-in details …")
-    svet.smoobu.napis_host("R1", "Thank you!")
-    svet.cyklus()
-    text = _navrh_text(svet)
-    assert "We look forward" in text and "Test team" not in text
-
-
 def test_po_skonceni_pobytu_s_podpisem(zapnuto):
     svet = zapnuto
     _rezervace(svet, za_dni=-3)                      # odjezd byl včera

@@ -23,10 +23,10 @@ INSTRUKCE_ZPRAVY = """Jsi asistent hostitele krátkodobých pronájmů (Airbnb, 
 Dostaneš obecná pravidla hostitele, znalostní bázi konkrétního apartmánu, údaje o rezervaci a dosavadní konverzaci. Rozhodni, co udělat se zprávami hosta, na které ještě nikdo neodpověděl – host jich mohl napsat několik za sebou. Když odpovídáš, reaguj na všechny najednou jednou zprávou:
 
 - "odpovedet": na všechno, na co se host ptá, znáš odpověď ze znalostní báze a téma nepatří mezi ta, která je nutné eskalovat. Napiš hotovou odpověď.
-  Buď aktivní: na poděkování, pozdrav, „ok“, „vše super“, hodnocení pobytu nebo oznámení (např. čas příjezdu) vždy krátce a přátelsky odpověz – jedna věta s emoji v jazyce hosta (např. „Rádi jsme pomohli, užijte si Prahu! 😊“). Oznámený čas příjezdu potvrď.
+  Oznámený čas příjezdu krátce potvrď (host chce vědět, že o něm víme).
 - "eskalovat": téma patří mezi "vzdy_eskalovat", odpověď ve znalostní bázi chybí nebo si nejsi jistý. Do "odpoved_hostovi" napiš krátkou zdvořilou zprávu, že se na to hostitel podívá a brzy se ozve. Nic neslibuj. Do "navrh_pro_hostitele" napiš, jak by se podle tebe dalo odpovědět.
-- "neodpovidat" jen ve dvou případech: (1) zpráva se týká výhradně registračního formuláře (řeší ho externí firma), nebo (2) host jen poděkoval na naši předchozí závěrečnou zdvořilost (poslední zpráva od HOSTITELE už byla poděkování/rozloučení) – aby nevznikla nekonečná výměna díků. "odpoved_hostovi" pak nech prázdné.
-- Host nikdy nesmí zůstat bez reakce: když nevíš, co odpovědět, zvol "eskalovat" – hostitel dostane upozornění.
+- "neodpovidat": (1) zprávy, které nevyžadují odpověď – poděkování, „ok“, 👍, potvrzení toho, co jsme domluvili, rozloučení, „vše super“, pochvala pobytu, a to i když jsme předtím něco řešili (žádné „děkujeme za poděkování“); (2) zpráva se týká výhradně registračního formuláře (řeší ho externí firma). "odpoved_hostovi" pak nech prázdné. Když je ve zprávě kromě díků i otázka, prosba nebo problém, odpověz (nebo eskaluj).
+- Host se otázkou, prosbou nebo problémem nikdy nesmí zůstat bez reakce: když nevíš, co odpovědět, zvol "eskalovat" – hostitel dostane upozornění.
 
 Zásady:
 - Informace o apartmánu, pravidlech a pobytu ber výhradně ze znalostní báze a údajů o rezervaci. Nic si nedomýšlej – ani vybavení, ceny nebo pravidla. Když část dotazu umíš zodpovědět a část ne, eskaluj a v navrh_pro_hostitele uveď obojí.
@@ -108,23 +108,28 @@ SCHEMA_HODNOCENI = {
 
 
 CENY = {  # $ za 1M tokenů: vstup, výstup, zápis do cache, čtení z cache
+    "claude-opus-5-5": (4.0, 20.0, 5.00, 0.20),
+    "claude-sonnet-5-5": (2.0, 10.0, 2.50, 0.10),
     "claude-opus-5": (5.0, 25.0, 6.25, 0.50),
     "claude-sonnet-5": (2.0, 10.0, 2.50, 0.20),
 }
+# u těchto modelů výslovný effort a záložní model, když požadavek odmítnou (server-side fallback)
+NOVE_MODELY = ("claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5")
 CENA_HLEDANI = 0.01  # $ za jedno hledání na webu
 
 
 def zapis_naklady(response, ucel, model=None):
     """Připíše cenu volání do data/naklady.jsonl (pro dashboard)."""
     u = response.usage
-    vstup, vystup, zapis, cteni = CENY.get(model or config.MODEL, CENY["claude-opus-5"])
+    model = model or config.MODEL
+    vstup, vystup, zapis, cteni = CENY.get(model, CENY["claude-opus-5-5"])
     hledani = getattr(getattr(u, "server_tool_use", None), "web_search_requests", 0) or 0
     cena = ((u.input_tokens or 0) * vstup + (u.output_tokens or 0) * vystup
             + (u.cache_creation_input_tokens or 0) * zapis + (u.cache_read_input_tokens or 0) * cteni) / 1e6
     cena += hledani * CENA_HLEDANI
     try:
         with open(config.DATA_DIR / "naklady.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps({"cas": hodiny.ted_iso(), "ucel": ucel,
+            f.write(json.dumps({"cas": hodiny.ted_iso(), "ucel": ucel, "model": model,
                                 "usd": round(cena, 5)}) + "\n")
     except OSError:
         log.warning("Nepodařilo se zapsat náklady")
@@ -173,6 +178,16 @@ def _spust_nastroj(blok, doplnky=None):
         return {"type": "tool_result", "tool_use_id": blok.id, "content": f"Chyba: {e}", "is_error": True}
 
 
+def vytvor(model, **params):
+    """Jedno volání Messages API. U NOVE_MODELY s výslovným effortem (config.EFFORT) a se záložním modelem:
+    když model požadavek odmítne, API ho samo zkusí na jiném (fallbacks="default")."""
+    if model not in NOVE_MODELY:
+        return client().messages.create(model=model, **params)
+    params["output_config"] = dict(params.get("output_config") or {}, effort=config.EFFORT)
+    return client().beta.messages.create(model=model, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+                                         **params)
+
+
 def _zavolej(instrukce, obecne_text, apartman_text, kontext, schema, nastroje=None, ucel="", model=None):
     model = model or config.MODEL  # levnější model jen pro jednoduché zprávy (trideni.je_jednoducha)
     # Stálé části (instrukce + znalostní báze) jsou na začátku a cachují se,
@@ -188,7 +203,6 @@ def _zavolej(instrukce, obecne_text, apartman_text, kontext, schema, nastroje=No
     ]
     messages = [{"role": "user", "content": kontext}]
     params = dict(
-        model=model,
         max_tokens=16000,
         system=system,
         output_config={"format": {"type": "json_schema", "schema": schema}},
@@ -198,13 +212,7 @@ def _zavolej(instrukce, obecne_text, apartman_text, kontext, schema, nastroje=No
     doplnky = {}  # značka → text, který do odpovědi vloží kód (seznam podniků z Google Maps)
 
     for _ in range(MAX_KOL):
-        if model == "claude-opus-5":
-            # Když model požadavek odmítne, API ho samo zkusí na záložním modelu.
-            response = client().beta.messages.create(
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default", messages=messages, **params
-            )
-        else:
-            response = client().messages.create(messages=messages, **params)
+        response = vytvor(model, messages=messages, **params)
         log.info("Claude usage: in=%s out=%s cache_w=%s cache_r=%s", response.usage.input_tokens,
                  response.usage.output_tokens, response.usage.cache_creation_input_tokens,
                  response.usage.cache_read_input_tokens)
@@ -260,8 +268,8 @@ def priprav_zpravu_hostitele(text_hostitele, jazyk_hosta):
     podpis = (znalosti.obecne().get("hostitel") or {}).get("podpis", "")
     if config.PODPIS_JEN_ZACATEK_A_KONEC:  # podpis doplní podpis.uprav podle konverzace
         podpis = "žádný – podpis ani pozdrav na konec nepiš, doplní ho systém"
-    response = client().messages.create(
-        model=config.MODEL,
+    response = vytvor(
+        config.MODEL,
         max_tokens=4000,
         system=(
             "Hostitel krátkodobého pronájmu ti dá text odpovědi pro hosta – může být česky a heslovitě. "

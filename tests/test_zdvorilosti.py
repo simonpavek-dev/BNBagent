@@ -1,5 +1,5 @@
 """Krok P1.3: čisté zdvořilosti hostů (díky, 👍, ok) vyřídí pravidlo bez modelu (přepínač ZDVORILOSTI_BEZ_MODELU,
-výchozí vypnuto). Odpověď jde stejnou cestou jako ostatní – v režimu návrhů ke schválení."""
+výchozí vypnuto). Od 30. 11. 2026 bez odpovědi – zpráva, která nic nechce, odpověď nepotřebuje (stav „neodpovidat“)."""
 from datetime import timedelta
 
 import pytest
@@ -39,12 +39,13 @@ def _konverzace(svet, nase, hosta, jazyk="en", za_dni=2):
     svet.cyklus()
 
 
-def test_podekovani_bez_modelu_s_navrhem_v_jazyce_hosta(zapnuto):
+@pytest.mark.parametrize("rezim", ["navrh", "ostre"])
+def test_podekovani_bez_odpovedi_a_bez_modelu(zapnuto, monkeypatch, rezim):
+    monkeypatch.setattr(config, "REZIM", rezim)
     _konverzace(zapnuto, "Here are the check-in details …", "Danke schön!", jazyk="de")
     assert [v for v in zapnuto.model.volani if v["ucel"] == "zpráva hosta"] == []
-    [navrh] = zapnuto.telegram.s_tlacitky()
-    assert "Gern geschehen" in navrh["text"] and "Test team" in navrh["text"]
-    assert zapnuto.smoobu.odeslane == []   # režim návrhů – nic neodešlo bez schválení
+    assert zapnuto.telegram.s_tlacitky() == [] and zapnuto.smoobu.odeslane == []
+    assert zapnuto.db.conn.execute("SELECT stav FROM zpravy").fetchone()[0] == "neodpovidat"
 
 
 def test_na_nase_rozlouceni_uz_neodpovida(zapnuto):
@@ -55,14 +56,20 @@ def test_na_nase_rozlouceni_uz_neodpovida(zapnuto):
     assert stav == "neodpovidat"  # zpráva vědomě bez odpovědi, neztratila se
 
 
-def test_po_odjezdu_jina_veta(zapnuto):
+def test_po_odjezdu_taky_bez_odpovedi(zapnuto):
     dnes = hodiny.dnes()
     zapnuto.smoobu.pridej_rezervaci("R1", dnes - timedelta(days=3), dnes - timedelta(days=1))
     zapnuto.smoobu.napis_my("R1", "Thank you for staying with us! Please leave us a review.")
     zapnuto.smoobu.napis_host("R1", "Thank you, it was lovely!")
     zapnuto.cyklus()
-    [navrh] = zapnuto.telegram.s_tlacitky()
-    assert "Safe travels" in navrh["text"]
+    assert zapnuto.telegram.s_tlacitky() == [] and zapnuto.smoobu.odeslane == []
+
+
+def test_pokyn_pro_model_neodpovidat_na_zpravy_ktere_nic_nechteji():
+    from agent import mozek
+    pokyn = mozek.instrukce_zpravy()
+    assert "nevyžadují odpověď" in pokyn and "čas příjezdu" in pokyn
+    assert "vždy krátce a přátelsky odpověz" not in pokyn
 
 
 def test_zdvorilost_s_dotazem_jde_na_model(zapnuto):

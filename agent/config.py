@@ -16,7 +16,10 @@ LOG_PATH = DATA_DIR / "agent.log"
 SMOOBU_API_KEY = os.getenv("SMOOBU_API_KEY", "").strip()
 SMOOBU_API_SECRET = os.getenv("SMOOBU_API_SECRET", "").strip()
 
-MODEL = os.getenv("MODEL", "claude-opus-5").strip()
+# Claude Opus 5.5 – odpovědi hostům, překlady, chat, přehledy (od 30. 11. 2026; dřív claude-opus-5)
+MODEL = os.getenv("MODEL", "claude-opus-5-5").strip()
+# hloubka uvažování modelu: low / medium / high (Opus 5.5 má výchozí medium, nastavuje se výslovně)
+EFFORT = os.getenv("EFFORT", "medium").strip()
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
@@ -44,7 +47,7 @@ OPRAVA_KODU_PO_UKLIDU = os.getenv("OPRAVA_KODU_PO_UKLIDU", "ne").strip().lower()
 CHAT_PRES_TELEGRAM = os.getenv("CHAT_PRES_TELEGRAM", "ne").strip().lower() == "ano"        # „Vasile, …“ ve skupině
 ZDVORILOSTI_BEZ_MODELU = os.getenv("ZDVORILOSTI_BEZ_MODELU", "ne").strip().lower() == "ano"
 LEVNEJSI_MODEL_PRO_JEDNODUCHE = os.getenv("LEVNEJSI_MODEL_PRO_JEDNODUCHE", "ne").strip().lower() == "ano"
-MODEL_JEDNODUCHE = os.getenv("MODEL_JEDNODUCHE", "claude-sonnet-5").strip()
+MODEL_JEDNODUCHE = os.getenv("MODEL_JEDNODUCHE", "claude-sonnet-5-5").strip()
 PRIJEZDY_AUTOMATICKY = os.getenv("PRIJEZDY_AUTOMATICKY", "ne").strip().lower() == "ano"
 # ano = po zprávě hosta počkat POCKAT_NA_DALSI_ZPRAVY_MINUT, jestli nenapíše další, a odpovědět na všechny najednou
 POCKAT_NA_DALSI_ZPRAVY = os.getenv("POCKAT_NA_DALSI_ZPRAVY", "ne").strip().lower() == "ano"

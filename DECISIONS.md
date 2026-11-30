@@ -101,3 +101,9 @@ Zapsáno do znalostní báze na serveru (`obecne.yaml` a byty; záloha `data/zal
 `zkouska` (dřívější check-in a platba → odpověď sám, pozdní check-out → eskalace).
 Otevřené: topení (Petrská, Školská), postup ke keyboxu (Sokolská), nonstop kontakt a náhradní klíč, patro Vojtěšská
 1kk/2kk, faktury.
+
+## D10 – Modely Claude a zprávy bez odpovědi (rozhodnuto 30. 11. 2026)
+Modely: A) přejít na Claude Opus 5.5 + Sonnet 5.5 (o 20 % levnější, novější), B) nechat Opus 5 + Sonnet 5; překlady
+A) stejným modelem jako odpovědi, B) Haiku 5.5 (úspora ~1 USD/měsíc). Výsledek: **A** a **A**, `EFFORT=medium`.
+Zprávy, které nevyžadují odpověď (díky, ok, 👍, rozloučení, potvrzení domluveného): Vasil neodpovídá (stav
+„neodpovidat“, do skupiny nic). Oznámený čas příjezdu dál krátce potvrdí. Dřív za 30 dní 25 odpovědí na čisté díky.
