@@ -3,6 +3,8 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.7 (větev `p4-7-cas-odjezdu`): čas odjezdu do aplikace úklidů (D12, `CAS_ODJEZDU`, `cas_odjezdu.py`):
+  zpráva před odjezdem v 15:00 s otázkou, pole `cas_odjezdu` modelu → PATCH API, fronta 12 h; Školská check-out 11:00.
 - P4.6 (větev `p4-6-conrad`): agent přejmenován Vasil → **Conrad** (D11): oslovení „Conrade/Conrad/Konrade“,
   texty ve skupině, chat zná své jméno, jméno bota v Telegramu přes setMyName; @Vasilbnb_bot zůstává.
 - P4.5 (větev `p4-5-modely-a-bez-odpovedi`): Opus 5 → **Opus 5.5**, Sonnet 5 → **Sonnet 5.5**, `EFFORT=medium`,

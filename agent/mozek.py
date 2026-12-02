@@ -50,9 +50,13 @@ PODPIS_DOPLNI_SYSTEM = ("Drž se tónu z obecných pravidel. Podpis ani pozdrav 
 TIPY_Z_MAP = """- Doporučení podniku v okolí (restaurace, kavárna, bar, obchod, lékárna…): vždy zavolej nástroj doporuc_podniky s adresou apartmánu, druhem podniku (anglicky, konkrétně) a časem, kdy tam host chce jít (když ho neuvedl, aktuální datum a čas; „dnes večer“ = dnes 19:00). Hostovi napiš krátký úvod v jeho jazyce a pak přesně značku z výsledku nástroje (např. [TIPY Z MAP 1]) – systém na její místo vloží seznam. Hodnocení, otevírací doby, adresy ani odkazy podniků sám nepiš. Tohle je výjimka z pravidla, že na otázky mimo znalostní bázi eskaluješ. Když nástroj nic nenajde nebo selže, eskaluj."""
 
 
+CAS_ODJEZDU_POKYN = """- Pole "cas_odjezdu": když host v nevyřízených zprávách oznámí, v kolik zhruba odjede z apartmánu v den odjezdu, napiš ten čas jako HH:MM (24 h): „kolem 9“ → 09:00, „half past seven“ → 07:30, u rozmezí („mezi 8 a 9“) pozdější čas, „za hodinu“ nebo „už odcházíme“ přepočítej podle aktuálního času. Když čas neuvedl („brzy ráno“) nebo jde o jiný den či jiný čas (příjezd), nech prázdné. Za oznámený čas odjezdu krátce poděkuj jednou dvěma větami (poznamenali jsme si ho kvůli úklidu) – pokyny k odjezdu neopakuj, host je už dostal. Když chce odjet později, než je check-out, je to žádost o pozdní check-out – řiď se pravidly pro pozdní check-out (jinak eskaluj), čas do pole přesto napiš."""
+
+
 def instrukce_zpravy():
     """Instrukce pro rozhodnutí o zprávě; s PODPIS_JEN_ZACATEK_A_KONEC model podpis nepíše (doplní ho podpis.py),
-    s doporučením podniků (podniky.zapnuto) dostane pravidlo pro nástroj doporuc_podniky."""
+    s doporučením podniků (podniky.zapnuto) dostane pravidlo pro nástroj doporuc_podniky, s CAS_ODJEZDU pravidlo
+    pro pole cas_odjezdu (čas odjezdu do aplikace úklidů, cas_odjezdu.py)."""
     instrukce = INSTRUKCE_ZPRAVY
     if config.PODPIS_JEN_ZACATEK_A_KONEC:
         instrukce = instrukce.replace("Drž se tónu a podpisu z obecných pravidel.", PODPIS_DOPLNI_SYSTEM)
@@ -60,6 +64,8 @@ def instrukce_zpravy():
         instrukce = instrukce.replace("(tipy na podniky v okolí se řídí obecnými pravidly)",
                                       "(doporučení podniků v okolí viz pravidlo níže)")
         instrukce = instrukce.replace('\n- Pole "duvod"', "\n" + TIPY_Z_MAP + '\n- Pole "duvod"')
+    if config.CAS_ODJEZDU:
+        instrukce = instrukce.replace('\n- Pole "duvod"', "\n" + CAS_ODJEZDU_POKYN + '\n- Pole "duvod"')
     return instrukce
 
 
@@ -75,6 +81,14 @@ SCHEMA_ZPRAVY = {
     "required": ["rozhodnuti", "odpoved_hostovi", "navrh_pro_hostitele", "duvod", "jazyk_hosta"],
     "additionalProperties": False,
 }
+
+
+def schema_zpravy():
+    """S CAS_ODJEZDU navíc pole cas_odjezdu (HH:MM nebo prázdné) – čas odjezdu, který host oznámil."""
+    if not config.CAS_ODJEZDU:
+        return SCHEMA_ZPRAVY
+    return dict(SCHEMA_ZPRAVY, properties=dict(SCHEMA_ZPRAVY["properties"], cas_odjezdu={"type": "string"}),
+                required=SCHEMA_ZPRAVY["required"] + ["cas_odjezdu"])
 
 
 INSTRUKCE_HODNOCENI = """Jsi asistent hostitele na Airbnb. Připravuješ návrh hodnocení hosta po skončení pobytu.
@@ -244,7 +258,7 @@ def _zavolej(instrukce, obecne_text, apartman_text, kontext, schema, nastroje=No
 
 
 def rozhodni_o_zprave(obecne_text, apartman_text, kontext, model=None):
-    return _zavolej(instrukce_zpravy(), obecne_text, apartman_text, kontext, SCHEMA_ZPRAVY, nastroje_zpravy(),
+    return _zavolej(instrukce_zpravy(), obecne_text, apartman_text, kontext, schema_zpravy(), nastroje_zpravy(),
                     "zpráva hosta", model=model)
 
 

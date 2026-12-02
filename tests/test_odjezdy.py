@@ -1,4 +1,4 @@
-"""P3.2 Zprávy k odjezdu (DECISIONS.md D6): večer před odjezdem připomenutí check-outu, poděkování a sleva pro
+"""P3.2 Zprávy k odjezdu (DECISIONS.md D6, D12): den před odjezdem v 15:00 připomenutí check-outu, poděkování a sleva pro
 vracející se hosty (ZPRAVA_PRED_ODJEZDEM); v den odjezdu zvlášť prosba o hodnocení (PROSBA_O_HODNOCENI).
 Sleva nesmí záviset na hodnocení – zprávy na sebe neodkazují. Obě odejdou samy (hostitelé je mohou zrušit), prosba
 o hodnocení po eskalaci během pobytu jen ke schválení. Všechna data jsou smyšlená."""
@@ -39,15 +39,17 @@ def _oznameni(svet, obsahuje):
     return [z for z in svet.telegram.zpravy if obsahuje in z["text"]]
 
 
-def test_zprava_pred_odjezdem_odejde_v_18_se_slevou(zapnuto):
+def test_zprava_pred_odjezdem_odejde_v_15_se_slevou(zapnuto):
     svet = zapnuto
     _rezervace(svet, -2, 1)                                     # odjezd zítra
-    do_casu(svet, 15, 50)
+    do_casu(svet, 12, 50)
     assert svet.smoobu.odeslane == [] and not _oznameni(svet, "PŘED ODJEZDEM")
-    do_casu(svet, 16, 10)                                       # připraveno, hostitelé ho mohou zrušit
+    do_casu(svet, 13, 10)                                       # připraveno, hostitelé ho mohou zrušit
     [oznameni] = _oznameni(svet, "PŘED ODJEZDEM")
     assert all(d.startswith("zahodit:") for _, d in oznameni["tlacitka"]) and svet.smoobu.odeslane == []
-    do_casu(svet, 18, 10)
+    do_casu(svet, 14, 50)
+    assert svet.smoobu.odeslane == []
+    do_casu(svet, 15, 10)
     [(_, text)] = svet.smoobu.odeslane
     assert text.startswith("Hi Anna,")
     assert "check-out is by 10:00" in text and "please put the keys back into the keybox." in text

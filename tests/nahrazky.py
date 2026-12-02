@@ -171,10 +171,10 @@ class FakeModel:
         odpoved = self.odpovedi[ucel]
         return odpoved(kontext) if callable(odpoved) else dict(odpoved)
 
-    def odpovez(self, rozhodnuti="odpovedet", text="Thank you for your message!", navrh=""):
-        """Nastaví odpověď na zprávy hostů."""
+    def odpovez(self, rozhodnuti="odpovedet", text="Thank you for your message!", navrh="", **navic):
+        """Nastaví odpověď na zprávy hostů (navic = další pole, např. cas_odjezdu)."""
         self.odpovedi["zpráva hosta"] = {"rozhodnuti": rozhodnuti, "odpoved_hostovi": text,
-                                         "navrh_pro_hostitele": navrh, "duvod": "test", "jazyk_hosta": "en"}
+                                         "navrh_pro_hostitele": navrh, "duvod": "test", "jazyk_hosta": "en", **navic}
 
 
 def _radek(*hodnoty, sloupcu=None):

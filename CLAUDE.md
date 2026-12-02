@@ -23,7 +23,8 @@ Znalostní báze = YAML v `znalostni-baze/` (skutečné byty nejsou v gitu). Tes
 - `prehled.py` – nedělní přehled: kde Conrad potřeboval hostitele + doporučení, co doplnit (model); volá `__main__`, `telegram_ovladani`.
 - `legislativa.py` – hlídání Sněmovny (otevřená data psp.cz, PDF tisků, stenozáznamy) → „🏛️ SNĚMOVNA“ do skupiny; volá `__main__`.
 - `podpis.py` – podpis jen v první naší zprávě a po skončení pobytu (doplňuje kód, model ne); volají `prace`, `navrhy`, `spravce`, `uklidy`.
-- `odjezdy.py` – zpráva večer před odjezdem (check-out, sleva pro vracející se) a prosba o hodnocení v den odjezdu ze šablony; volá hlavní smyčka.
+- `odjezdy.py` – zpráva den před odjezdem v 15:00 (check-out, otázka na čas odjezdu, sleva pro vracející se) a prosba o hodnocení v den odjezdu ze šablony; volá hlavní smyčka.
+- `cas_odjezdu.py` – čas odjezdu od hosta (pole `cas_odjezdu` modelu) → API aplikace úklidů (`PATCH /api/agent/stays`), fronta s opakováním; volá `prace`, hlavní smyčka, `kontrola`.
 - `kody.py` – platný kód keyboxu pro rezervaci (aplikace úklidů / znalostní báze); volají `prace`, `spravce`.
 - `kontext.py` – text rezervace + konverzace pro model, dnešní datum; volají `prace`, `mozek`, `spravce`.
 - `znalosti.py` – načtení YAML znalostní báze (před modelem skrývá `keybox_kod`); volají `prace`, `uklidy`, `mozek`.
