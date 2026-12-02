@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 
-from . import (config, hodiny, kontext, legislativa, navrhy, odchozi, odjezdy, oznameni, prace, prehled,
+from . import (cas_odjezdu, config, hodiny, kontext, legislativa, navrhy, odchozi, odjezdy, oznameni, prace, prehled,
                stav_bytu, telegram_ovladani, uklidy, znalosti)
 from .smoobu import SmoobuOvereni
 
@@ -54,6 +54,10 @@ def kontrola(_args):
     if config.DOPORUCENI_PODNIKU:
         print(f"  {'✅' if config.GOOGLE_MAPS_API_KEY else '❌'} GOOGLE_MAPS_API_KEY (doporučení podniků)")
         ok = ok and bool(config.GOOGLE_MAPS_API_KEY)
+    if config.CAS_ODJEZDU:
+        api_ok, text = cas_odjezdu.over()  # skutečné volání GET /api/agent/stays (jen čte)
+        print(f"  {'✅' if api_ok else '❌'} {text}")
+        ok = ok and api_ok
     if config.REZIM not in ("navrh", "ostre"):
         print("  ❌ REZIM musí být 'navrh' nebo 'ostre'")
         ok = False
@@ -115,6 +119,8 @@ def jeden_cyklus(smoobu, db):
     if ted.hour >= config.PRIJEZD_HODINA:
         _krok(db, "instrukce na zítřek", prace.priprav_prijezdy, smoobu, db, kontext.dnes() + timedelta(days=1))
     _krok(db, "zprávy k odjezdu", odjezdy.zkontroluj, smoobu, db)  # zpráva před odjezdem, prosba o hodnocení
+    if config.CAS_ODJEZDU:  # časy odjezdu, které se do aplikace úklidů nepodařilo zapsat hned
+        _krok(db, "čas odjezdu do aplikace úklidů", cas_odjezdu.zpracuj_frontu, db)
     try:  # aplikace úklidů: změny kódů, problémy, je byt k příjezdu uklizený?
         uklidy.zkontroluj(smoobu, db)
     except uklidy.UklidyChyba as e:

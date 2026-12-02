@@ -1,7 +1,9 @@
 """Zprávy k odjezdu (P3.2, DECISIONS.md D6): text ze šablony, údaje doplní kód, model nanejvýš přeloží (jako instrukce).
 
-- ZPRAVA_PRED_ODJEZDEM: večer před odjezdem (ZPRAVA_PRED_ODJEZDEM_HODINA, 18:00) připomenutí check-outu (čas a postup
+- ZPRAVA_PRED_ODJEZDEM: den před odjezdem (ZPRAVA_PRED_ODJEZDEM_HODINA, 15:00) připomenutí check-outu (čas a postup
   ze znalostní báze), poděkování a hostům z Airbnb sleva na další pobyt (SLEVA_NA_DALSI_POBYT_PROCENT, 0 = bez slevy).
+  S CAS_ODJEZDU i otázka, v kolik host odjede (odpověď zapíše cas_odjezdu.py do aplikace úklidů, D12). Host, který
+  v bytě pokračuje další rezervací, ji nedostane.
 - PROSBA_O_HODNOCENI: v den odjezdu (PROSBA_O_HODNOCENI_HODINA, 12:00 – po check-outu, kdy Airbnb hodnocení otevře)
   poděkování a prosba o hodnocení.
 
@@ -23,13 +25,16 @@ POZDE_PO_HODINACH = 3        # agent neběžel – později už neposílat (jako
 
 PRED_ODJEZDEM = """Hi {jmeno},
 
-just a friendly reminder that tomorrow is your departure day – check-out is by {check_out}{odjezd_postup}
+just a friendly reminder that tomorrow is your departure day – check-out is by {check_out}{odjezd_postup}{otazka_na_odjezd}
 
 Thank you so much for staying with us, we hope you have enjoyed Prague!{sleva}
 
 Have a lovely last evening!
 
 {podpis}"""
+
+OTAZKA_NA_ODJEZD = ("Roughly what time are you planning to leave the apartment? If it's before check-out, please let us "
+                    "know – it really helps us plan the cleaning. Thank you!")
 
 SLEVA = ("\n\nIf you would like to come back one day, just message us here before booking – as a returning guest "
          "you get {procent} % off your next stay in any of our apartments.")
@@ -68,12 +73,26 @@ def zkontroluj(smoobu, db):
     for druh, den_odjezdu, odeslat_v in ulohy:
         for r in rezervace:
             if kontext._datum(r.get("departure")) == den_odjezdu and not r.get("is-blocked-booking"):
-                _priprav(smoobu, db, r, druh, odeslat_v)
+                _priprav(smoobu, db, r, druh, odeslat_v, rezervace)
 
 
 def _noci(r):
     prijezd, odjezd = kontext._datum(r.get("arrival")), kontext._datum(r.get("departure"))
     return (odjezd - prijezd).days if prijezd and odjezd else None
+
+
+def _jmeno_hosta(r):
+    return " ".join(str(r.get("guest-name") or "").lower().split())
+
+
+def pokracuje(r, rezervace):
+    """Stejný host v tomtéž bytě navazuje další rezervací (příjezd = den odjezdu) – neodjíždí."""
+    byt, odjezd, jmeno = (r.get("apartment") or {}).get("id"), kontext._datum(r.get("departure")), _jmeno_hosta(r)
+    email = str(r.get("email") or "").strip().lower()
+    return any(d.get("id") != r.get("id") and not d.get("is-blocked-booking")
+               and (d.get("apartment") or {}).get("id") == byt and kontext._datum(d.get("arrival")) == odjezd
+               and ((jmeno and _jmeno_hosta(d) == jmeno) or (email and str(d.get("email") or "").strip().lower() == email))
+               for d in rezervace)
 
 
 def _uz_dostal(zpravy, slova, den):
@@ -105,17 +124,23 @@ def sestav(druh, apartman, r):
             sleva = str(obecne.get("sablona_slevy_na_dalsi_pobyt") or SLEVA).rstrip().format(procent=procent)
             klicove.append(f"{procent}")
         hodnoty.update(check_out=str(odjezd.get("check_out_do") or "").strip(),
-                       odjezd_postup=f" – {postup}" if postup else ".", sleva=sleva)
+                       odjezd_postup=f" – {postup}" if postup else ".", sleva=sleva,
+                       otazka_na_odjezd=f"\n\n{OTAZKA_NA_ODJEZD}" if config.CAS_ODJEZDU else "")
         klicove.append(hodnoty["check_out"])
         sablona = obecne.get("sablona_zpravy_pred_odjezdem") or PRED_ODJEZDEM
     else:
         sablona = obecne.get("sablona_prosby_o_hodnoceni") or PROSBA_O_HODNOCENI
     chybi = [nazev for klic, nazev in (("check_out", "čas check-outu (odjezd.check_out_do)"), ("podpis", "podpis"))
              if klic in hodnoty and not hodnoty[klic]]
-    return str(sablona).strip().format(**hodnoty), chybi, [k for k in klicove if k]
+    text = str(sablona).strip().format(**hodnoty)
+    if hodnoty.get("otazka_na_odjezd") and "{otazka_na_odjezd}" not in str(sablona):  # vlastní šablona bez značky
+        otazka = hodnoty["otazka_na_odjezd"].strip()
+        text = (text.replace(hodnoty["podpis"], f"{otazka}\n\n{hodnoty['podpis']}", 1)
+                if hodnoty["podpis"] and hodnoty["podpis"] in text else f"{text}\n\n{otazka}")
+    return text, chybi, [k for k in klicove if k]
 
 
-def _priprav(smoobu, db, r, druh, odeslat_v):
+def _priprav(smoobu, db, r, druh, odeslat_v, rezervace=()):
     from . import navrhy, prace
     nazev, ikona, klic, slova = DRUHY[druh]
     klic = f"{klic}_{r['id']}"
@@ -129,6 +154,9 @@ def _priprav(smoobu, db, r, druh, odeslat_v):
         return
     if druh == "pred_odjezdem" and (_noci(r) or 0) <= 1:
         db.zapis(r["id"], "odjezd", f"{nazev}: pobyt na 1 noc – neposílám (check-out je v instrukcích)")
+        return
+    if druh == "pred_odjezdem" and pokracuje(r, rezervace):
+        db.zapis(r["id"], "odjezd", f"{nazev}: host v bytě pokračuje další rezervací – neposílám")
         return
     dnes = hodiny.dnes()
     uz = _uz_dostal(smoobu.messages(r["id"]), slova, dnes)

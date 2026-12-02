@@ -100,10 +100,10 @@ Ostatní odpovědi, odpovědi na „díky“, oprava kódu i texty hostitelů p�
 podpis přesto napíše, agent ho z konce zprávy odstraní i s pozdravem před ním („Best regards,“).
 
 ## Zprávy k odjezdu: rozloučení, sleva a prosba o hodnocení
-- `ZPRAVA_PRED_ODJEZDEM=ano`: večer před odjezdem v `ZPRAVA_PRED_ODJEZDEM_HODINA` (18:00) odejde hostovi připomínka
+- `ZPRAVA_PRED_ODJEZDEM=ano`: den před odjezdem v `ZPRAVA_PRED_ODJEZDEM_HODINA` (15:00) odejde hostovi připomínka
   check-outu (čas a `odjezd.postup_en` ze znalostní báze), poděkování a hostům z Airbnb nabídka slevy
   `SLEVA_NA_DALSI_POBYT_PROCENT` na další pobyt (host napíše před rezervací, vy mu pošlete speciální nabídku na Airbnb).
-  Pobyt na 1 noc ji nedostane (check-out má v instrukcích).
+  Pobyt na 1 noc ji nedostane (check-out má v instrukcích), ani host, který v bytě pokračuje další rezervací.
 - `PROSBA_O_HODNOCENI=ano`: v den odjezdu v `PROSBA_O_HODNOCENI_HODINA` (12:00, po check-outu) poděkování a prosba
   o hodnocení. Když host během pobytu eskaloval (stížnost, porucha…), přijde vám jen ke schválení.
 
@@ -113,6 +113,15 @@ Text skládá agent ze šablony (anglicky, jinému jazyku ji model přeloží ja
 `obecne.yaml` klíči `sablona_zpravy_pred_odjezdem`, `sablona_slevy_na_dalsi_pobyt`, `sablona_prosby_o_hodnoceni`.
 Když host ten den už od nás zprávu na stejné téma dostal (třeba automatickou zprávu Smoobu), agent ji nepošle a dá
 vědět – ve Smoobu proto vypněte automatické zprávy č. 5 a 6 z `navody/automaticke-zpravy.md`.
+
+## Čas odjezdu do aplikace úklidů
+S `CAS_ODJEZDU=ano` se zpráva před odjezdem hosta zeptá, v kolik zhruba odjede (když dřív než v check-out, pomůže
+nám to s úklidem). Čas, který host napíše – v odpovědi i kdykoli jindy během pobytu – Conrad zapíše přes API do
+aplikace úklidů (`PATCH /api/agent/stays`, klíč `UKLIDY_API_KLIC` v `.env`) k pobytu podle `uklidy_nazev` bytu a dat
+pobytu. Uklízečky ho pak vidí u úklidu. Hostovi krátce poděkuje a do skupiny přijde „🧹 Čas odjezdu zapsán…“.
+Čas pozdější než check-out nezapíše – pozdní check-out je na vás. Když aplikace nejde, zkouší to dalších 12 hodin;
+když se zápis nepovede (pobyt v aplikaci není, špatný klíč), přijde ⚠️ s prosbou zapsat čas ručně. Když host
+neodpoví, nic se nezapisuje – uklízečka vidí standardní check-out. `python -m agent kontrola` ověří klíč.
 
 ## Příkaz /status – stav bytů a kódy
 S `PRIKAZ_STATUS=ano` stačí ve skupině napsat `/status` a Conrad hned pošle stav všech bytů – 🔴 obsazeno (do kdy),

@@ -57,10 +57,10 @@ HLASIT_AUTOMATICKE_ODPOVEDI = os.getenv("HLASIT_AUTOMATICKE_ODPOVEDI", "ne").str
 # ano = podpis nepíše model; kód ho doplní jen do první naší zprávy v konverzaci a do zpráv po skončení pobytu
 # (instrukce k příjezdu ho mají vždy) – podpis.py
 PODPIS_JEN_ZACATEK_A_KONEC = os.getenv("PODPIS_JEN_ZACATEK_A_KONEC", "ne").strip().lower() == "ano"
-# Zprávy k odjezdu (odjezdy.py, DECISIONS D6): večer před odjezdem check-out + poděkování + sleva pro vracející se
+# Zprávy k odjezdu (odjezdy.py, DECISIONS D6, D12): den před odjezdem (15:00) check-out + poděkování + sleva pro vracející se
 # hosty z Airbnb (0 = bez slevy); v den odjezdu zvlášť prosba o hodnocení. Odejdou samy, hostitelé je mohou zrušit.
 ZPRAVA_PRED_ODJEZDEM = os.getenv("ZPRAVA_PRED_ODJEZDEM", "ne").strip().lower() == "ano"
-ZPRAVA_PRED_ODJEZDEM_HODINA = int(os.getenv("ZPRAVA_PRED_ODJEZDEM_HODINA", "18"))
+ZPRAVA_PRED_ODJEZDEM_HODINA = int(os.getenv("ZPRAVA_PRED_ODJEZDEM_HODINA", "15"))  # do 2. 12. 2026 18:00
 SLEVA_NA_DALSI_POBYT_PROCENT = int(os.getenv("SLEVA_NA_DALSI_POBYT_PROCENT", "0"))
 PROSBA_O_HODNOCENI = os.getenv("PROSBA_O_HODNOCENI", "ne").strip().lower() == "ano"
 PROSBA_O_HODNOCENI_HODINA = int(os.getenv("PROSBA_O_HODNOCENI_HODINA", "12"))
@@ -87,6 +87,10 @@ UKLIDY_URL = os.getenv("UKLIDY_URL", "").strip()
 UKLIDY_LOGIN = os.getenv("UKLIDY_LOGIN", "").strip()
 UKLIDY_HESLO = os.getenv("UKLIDY_HESLO", "").strip()
 UKLIDY_INTERVAL_MINUT = int(os.getenv("UKLIDY_INTERVAL_MINUT", "10"))  # jak často číst aplikaci úklidů
+# ano = zpráva před odjezdem se zeptá, v kolik host odjede, a čas, který host napíše, agent zapíše do aplikace úklidů
+# (cas_odjezdu.py, D12) přes její API s klíčem UKLIDY_API_KLIC
+CAS_ODJEZDU = os.getenv("CAS_ODJEZDU", "ne").strip().lower() == "ano"
+UKLIDY_API_KLIC = os.getenv("UKLIDY_API_KLIC", "").strip()
 # Dřívější check-in: když je úklid v den příjezdu hotový mezi DRIVEJSI_CHECKIN_OD a půl hodinou před check-inem,
 # agent hostovi nabídne, že může přijít dřív (v režimu návrhů jen ke schválení)
 DRIVEJSI_CHECKIN_OD = os.getenv("DRIVEJSI_CHECKIN_OD", "10:00").strip()

@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 
 import yaml
 
-from . import config, hodiny, instrukce, kody, kontext, mozek, oznameni, podpis, trideni, uklidy, znacky, znalosti
+from . import (cas_odjezdu, config, hodiny, instrukce, kody, kontext, mozek, oznameni, podpis, trideni, uklidy, znacky,
+               znalosti)
 from .databaze import Databaze
 from .smoobu import Smoobu
 
@@ -204,6 +205,13 @@ def _vyrid_jednu(smoobu, db, r, zpravy, zprava, davka=None):
                                 "konverzace se možná zacyklila")
     db.zapis(r["id"], "rozhodnuti", dict(vysledek, hlavicka=_hlavicka(r), zprava_hosta=host_text))
     odeslano = False
+    if vysledek.get("cas_odjezdu"):  # host oznámil, v kolik odjede → aplikace úklidů (CAS_ODJEZDU)
+        try:
+            cas_odjezdu.zapis(db, r, vysledek["cas_odjezdu"], _hlavicka(r))
+        except Exception:  # zápis do aplikace úklidů nesmí zastavit odpověď hostovi
+            log.exception("Čas odjezdu do aplikace úklidů")
+            oznameni.posli(f"⚠️ Host oznámil čas odjezdu {vysledek['cas_odjezdu']}, ale zápis do aplikace úklidů "
+                           f"selhal – zapište ho prosím ručně.\n{_hlavicka(r)}")
 
     if (rezim(db) == "ostre" and rozhodnuti in ("odpovedet", "eskalovat") and vysledek["odpoved_hostovi"].strip()
             and not vysledek.get("kontrola")):  # podezřelý kód / zbylá značka → jen ke kontrole

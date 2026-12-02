@@ -153,8 +153,8 @@ def test_cesta_hosta_od_dotazu_po_odjezd(scenar):
     assert any("POTŘEBUJU TĚ" in z["text"] for z in svet.telegram.zpravy)
     assert odeslane(svet, "we will check and get back to you")
 
-    # St 18:00 – zpráva před odjezdem: check-out, poděkování a sleva pro vracející se (bez zmínky o hodnocení)
-    do_casu(svet, st.replace(hour=18, minute=10))
+    # St 15:00 – zpráva před odjezdem: check-out, poděkování a sleva pro vracející se (bez zmínky o hodnocení)
+    do_casu(svet, st.replace(hour=15, minute=10))
     [rozlouceni] = odeslane(svet, "tomorrow is your departure day")
     assert "check-out is by 10:00" in rozlouceni and "5 % off" in rozlouceni and "review" not in rozlouceni
     assert rozlouceni.endswith(PODPIS)

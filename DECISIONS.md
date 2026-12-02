@@ -114,3 +114,12 @@ a odpověď na jeho zprávu); staré „Vasile, …“ už ignoruje (varianta �
 Zobrazované jméno bota v Telegramu = „Conrad“ (setMyName); uživatelské jméno @Vasilbnb_bot zůstává – změnit jde jen
 v BotFatheru. Hostům se nic nemění (podpis „Rentys – Simon & Michael“). Klíče exportu pro analýzu (`od_vasila`,
 `navrh_vasila`) zůstávají kvůli kompatibilitě se staršími exporty.
+
+## D12 – Čas odjezdu do aplikace úklidů (rozhodnuto 2. 12. 2026)
+Úklidová aplikace nově ukazuje uklízečkám, v kolik host odjede, a má k tomu API (`/api/agent/stays`, klíč
+`UKLIDY_API_KLIC`). Varianty: A) jedna zpráva – stávající připomínka check-outu se přesune z 18:00 na 15:00 a přibude
+do ní otázka na čas odjezdu, B) dvě zprávy (15:00 otázka, 18:00 připomínka), C) jen otázka. Výsledek: **A**
+(přepínač `CAS_ODJEZDU`). Na oznámený čas Conrad krátce poděkuje (jako u času příjezdu). Čas pozdější než check-out
+nezapisuje (pozdní check-out schvalují hostitelé). Zprávu nedostane host, který v bytě pokračuje další rezervací
+(stejné jméno nebo e-mail, příjezd = den odjezdu), ani pobyt na 1 noc. Check-out Školské opraven na 11:00 (aplikace
+úklidů i pokyny pro Conrada; znalostní báze měla 10:00).
