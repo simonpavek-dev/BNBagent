@@ -11,8 +11,9 @@ Data jsou ze Smoobu (rezervace, které do měsíce zasahují). Výpočet:
   provizi nezná, čistá tržba je bez ní a list to uvede,
 - měna: z detailu ceny (price-details), jinak podle kanálu (MENA_KANALU); přepočet na Kč kurzem ČNB ke dni příjezdu.
 
-Tabulka se udělá 1. den v měsíci od MESICNI_VYKON_HODINA za předchozí měsíc (hlavní smyčka, zkontroluj), nebo na
-vyžádání příkazem /vykon <měsíc> (odpovez) či `python -m agent vykon <měsíc>`.
+Tabulka aktuálního měsíce se přepisuje každý den v MESICNI_VYKON_CAS (23:00) – je k dispozici už během měsíce;
+poslední den v měsíci jde do skupiny jen odkaz (hlavní smyčka, zkontroluj). Na vyžádání /vykon <měsíc> (odpovez)
+či `python -m agent vykon <měsíc>`.
 """
 import calendar
 import logging
@@ -24,7 +25,7 @@ from . import config, google_tabulky, hodiny, kontext, kurzy, oznameni, znalosti
 
 log = logging.getLogger("agent")
 SLOZKA = "Conrad – výkon bytů"
-ZKUSIT_ZNOVU_PO_MINUTACH = 60
+ZKUSIT_ZNOVU_PO_MINUTACH = 20
 MESICE = ("leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad",
           "prosinec")
 MESICE_2P = ("ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října",
@@ -211,8 +212,11 @@ def _list_souhrn(ted, pred, vytvoreno):
                 "Provize platforem (Kč)", "Tržba čistá (Kč)", "Rezervací", "Průměrná délka pobytu (noci)",
                 "Podíl Airbnb", "Podíl Booking.com", "Obsazenost – změna", "Tržba – změna", "Poznámka"]
     hodnoty = [[f"Výkon bytů – {nazev_mesice(rok, mesic)}"],
-               [f"Vytvořeno {vytvoreno:%-d. %-m. %Y %H:%M} · data ze Smoobu · srovnání s měsícem "
-                f"{nazev_mesice(*_predchozi(rok, mesic))}"], [], hlavicka]
+               [f"Aktualizováno {vytvoreno:%-d. %-m. %Y %H:%M} · data ze Smoobu · srovnání s měsícem "
+                f"{nazev_mesice(*_predchozi(rok, mesic))}"
+                + (" · průběžný stav: měsíc ještě neskončil, rezervované noci do konce měsíce se už počítají"
+                   if vytvoreno.date() < date(rok, mesic, calendar.monthrange(rok, mesic)[1]) else "")],
+               [], hlavicka]
     predchozi = {b["smoobu_id"]: b for b in pred["byty"]}
     radky = [(b, predchozi.get(b["smoobu_id"])) for b in ted["byty"]] + [(_celkem(ted), _celkem(pred))]
     for b, p in radky:
@@ -308,54 +312,73 @@ def vytvor(smoobu, db, rok, mesic):
                                                        for b in ted["byty"]]
     url = google_tabulky.zapis_tabulku(SLOZKA, nazev_tabulky(rok, mesic), listy)
     db.uloz_nastaveni(f"vykon_url_{rok}-{mesic:02d}", url)
-    db.uloz_nastaveni("vykon_posledni_text", _text_do_skupiny(ted, url))
     return url
 
 
-def _text_do_skupiny(ted, url):
-    def kc(x):
-        return f"{x:,.0f} Kč".replace(",", " ")
-    radky = [f"📊 Výkon bytů za {nazev_mesice(ted['rok'], ted['mesic'])} je v Google tabulce:", url, ""]
-    for b in ted["byty"] + [_celkem(ted)]:
-        cena = f"⌀ {kc(b['adr'])}/noc" if b["adr"] else "bez prodaných nocí"
-        radky.append(f"{b['byt']} – obsazenost {b['obsazenost']:.0%}, {cena}, tržba {kc(b['hruba'])}")
-    return "\n".join(radky)
+def _odkaz(rok, mesic, url, prubezne=False):
+    """Zpráva do skupiny – jen odkaz na tabulku, bez komentáře (hostitelé, 4. 12.)."""
+    return f"📊 Výkon bytů – {nazev_mesice(rok, mesic)}{' (průběžně)' if prubezne else ''}\n{url}"
 
 
 # ---------------------------------------------------------------- kdy
 
+def _posledni_den(d):
+    return d.day == calendar.monthrange(d.year, d.month)[1]
+
+
+def _cas_aktualizace():
+    try:
+        return datetime.strptime(config.MESICNI_VYKON_CAS, "%H:%M").time()
+    except ValueError:
+        return datetime.strptime("23:00", "%H:%M").time()
+
+
+def _klic(co, rok, mesic):
+    return f"vykon_{co}_{rok}-{mesic:02d}"
+
+
 def zkontroluj(smoobu, db):
-    """Hlavní smyčka: od 1. dne v měsíci (MESICNI_VYKON_HODINA) jednou tabulka za předchozí měsíc.
-    Když se to nepovede, zkusí to znovu za ZKUSIT_ZNOVU_PO_MINUTACH a do skupiny to nahlásí jednou za den."""
+    """Hlavní smyčka. Každý den od MESICNI_VYKON_CAS (23:00) jednou přepíše tabulku aktuálního měsíce – do skupiny
+    nic. Poslední den v měsíci pak pošle do skupiny odkaz. Nepovede-li se to do půlnoci, dokončí to další den
+    (měsíc, který se denně aktualizoval a odkaz za něj ještě nešel). Opakuje se po ZKUSIT_ZNOVU_PO_MINUTACH."""
     if not config.MESICNI_VYKON:
         return
     ted = hodiny.ted()
-    if ted.day == 1 and ted.hour < config.MESICNI_VYKON_HODINA:
-        return
-    rok, mesic = _predchozi(ted.year, ted.month)
-    hotovo = f"vykon_odeslano_{rok}-{mesic:02d}"   # jen automatika – /vykon průběžného měsíce ji nesmí zablokovat
-    if db.nastaveni(hotovo):
-        return
     pokus = db.nastaveni("vykon_pokus")
     if pokus and ted - datetime.fromisoformat(pokus) < timedelta(minutes=ZKUSIT_ZNOVU_PO_MINUTACH):
         return
+    pred = _predchozi(ted.year, ted.month)
+    if db.nastaveni(_klic("denne", *pred)) and not db.nastaveni(_klic("odeslano", *pred)):
+        _aktualizuj(smoobu, db, ted, *pred, denni=False, posli_odkaz=True)
+    elif ted.time() >= _cas_aktualizace() and db.nastaveni("vykon_den") != ted.date().isoformat():
+        _aktualizuj(smoobu, db, ted, ted.year, ted.month, denni=True, posli_odkaz=_posledni_den(ted.date()))
+
+
+def _aktualizuj(smoobu, db, ted, rok, mesic, denni, posli_odkaz):
     db.uloz_nastaveni("vykon_pokus", ted.isoformat(timespec="seconds"))
     try:
         url = vytvor(smoobu, db, rok, mesic)
     except Exception as e:
-        log.exception("Měsíční vyhodnocení bytů")
-        if db.nastaveni("vykon_chyba_den") != ted.date().isoformat():
+        log.exception("Výkon bytů %s-%02d", rok, mesic)
+        vcera = (ted.date() - timedelta(days=1)).isoformat()
+        hlasit = posli_odkaz or (db.nastaveni("vykon_den") or "") < vcera   # průběžně až druhý den chyb
+        if hlasit and db.nastaveni("vykon_chyba_den") != ted.date().isoformat():
             db.uloz_nastaveni("vykon_chyba_den", ted.date().isoformat())
-            oznameni.posli(f"⚠️ Výkon bytů za {nazev_mesice(rok, mesic)} se nepodařilo vytvořit: {str(e)[:200]}. "
-                           f"Zkusím to znovu za {ZKUSIT_ZNOVU_PO_MINUTACH} minut.")
+            oznameni.posli(f"⚠️ Výkon bytů za {nazev_mesice(rok, mesic)} se nepodařilo uložit do Google tabulky: "
+                           f"{str(e)[:200]}. Zkouším to znovu.")
         return
-    log.info("Měsíční vyhodnocení %s-%02d: %s", rok, mesic, url)
-    oznameni.posli(db.nastaveni("vykon_posledni_text") or url)
-    db.uloz_nastaveni(hotovo, ted.isoformat(timespec="seconds"))
+    db.uloz_nastaveni("vykon_pokus", "")
+    db.uloz_nastaveni(_klic("denne", rok, mesic), ted.isoformat(timespec="seconds"))
+    if denni:
+        db.uloz_nastaveni("vykon_den", ted.date().isoformat())
+    log.info("Výkon bytů %s-%02d aktualizován: %s", rok, mesic, url)
+    if posli_odkaz:
+        oznameni.posli(_odkaz(rok, mesic, url))
+        db.uloz_nastaveni(_klic("odeslano", rok, mesic), ted.isoformat(timespec="seconds"))
 
 
 def odpovez(smoobu, db, prikaz_id, text):
-    """/vykon <měsíc> ve skupině hostitelů."""
+    """/vykon <měsíc> ve skupině hostitelů – odpoví odkazem na (právě přepsanou) tabulku."""
     if not config.MESICNI_VYKON:
         oznameni.posli_hned("Měsíční vyhodnocení je vypnuté (MESICNI_VYKON v .env).", odpoved_na=prikaz_id)
         return
@@ -371,13 +394,10 @@ def odpovez(smoobu, db, prikaz_id, text):
         return
     oznameni.akce_psani()
     try:
-        vytvor(smoobu, db, *mesic)
+        url = vytvor(smoobu, db, *mesic)
     except Exception as e:
         log.exception("Měsíční vyhodnocení na vyžádání")
         oznameni.posli_hned(f"⚠️ Výkon bytů za {nazev_mesice(*mesic)} se nepodařilo vytvořit: {str(e)[:200]}",
                             odpoved_na=prikaz_id)
         return
-    text = db.nastaveni("vykon_posledni_text")
-    if mesic == (dnes.year, dnes.month):
-        text += "\n\n(Měsíc ještě neskončil – čísla jsou zatím průběžná.)"
-    oznameni.posli_hned(text, odpoved_na=prikaz_id)
+    oznameni.posli_hned(_odkaz(*mesic, url, prubezne=mesic == (dnes.year, dnes.month)), odpoved_na=prikaz_id)

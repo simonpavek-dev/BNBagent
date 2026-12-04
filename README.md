@@ -146,8 +146,11 @@ co doplnit do znalostní báze, aby to příště zvládl sám – i s hotovou v
 musíte rozhodnout vy (slevy, stížnosti, výjimky), doplnit nedoporučí. Kdykoli na požádání: příkaz `/prehled`.
 
 ## Měsíční vyhodnocení bytů
-S `MESICNI_VYKON=ano` přijde 1. den v měsíci v `MESICNI_VYKON_HODINA` (9:00) do skupiny odkaz na Google tabulku
-„Výkon bytů RRRR-MM (měsíc)“ ve vaší složce na Google Disku (`GOOGLE_SLOZKA` – odkaz na složku; bez něj si skript
+S `MESICNI_VYKON=ano` Conrad každý den v `MESICNI_VYKON_CAS` (23:00) přepíše Google tabulku aktuálního měsíce
+„Výkon bytů RRRR-MM (měsíc)“ – je tak k dispozici už během měsíce (průběžný stav: rezervované noci do konce měsíce
+se už počítají). Do skupiny jde jen **poslední den v měsíci** po večerní aktualizaci odkaz na tabulku (bez komentáře);
+když Google ten večer nejde, dokončí to po půlnoci. Denní aktualizace, která nevyjde dva dny po sobě, přijde jako ⚠️.
+Tabulky jsou ve vaší složce na Google Disku (`GOOGLE_SLOZKA` – odkaz na složku; bez něj si skript
 založí složku „Conrad – výkon bytů“). List **Souhrn**: všechny byty
 a Celkem – obsazenost, prodané noci, průměrná cena za noc, tržba hrubá, provize platforem, tržba čistá, počet
 rezervací, průměrná délka pobytu, podíl Airbnb/Booking a změna proti minulému měsíci. Pro každý byt vlastní list:
@@ -156,7 +159,7 @@ ukazatele proti minulému měsíci, poznámky a rezervace v měsíci (bez jmen h
 - Rezervace přes přelom měsíce se dělí podle nocí (cena i provize poměrem). Storna se nepočítají.
 - **Kč**: ceny v EUR (Booking) se převádí kurzem ČNB ke dni příjezdu. Čistá tržba = hrubá − provize platformy, kterou
   uvádí Smoobu; když ji Smoobu nezná, je to v poznámce (čistá je pak ve skutečnosti nižší).
-- Na požádání: `/vykon listopad`, `/vykon 2026-10` (bez měsíce = minulý). U běžícího měsíce jsou čísla průběžná.
+- Na požádání: `/vykon listopad`, `/vykon 2026-10` (bez měsíce = minulý) – tabulku hned přepočítá a pošle odkaz.
   Ze serveru: `python -m agent vykon 2026-10` (odkaz vypíše, do skupiny nic nepošle). Stejný měsíc znovu = tabulka
   se přepíše.
 

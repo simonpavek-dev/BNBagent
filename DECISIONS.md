@@ -144,3 +144,11 @@ na vlastním listu, v Google Disku. Rozhodnutí (přepínač `MESICNI_VYKON`):
 - 1. v měsíci v 9:00 za předchozí měsíc + `/vykon <měsíc>`. Zpětně jen listopad 2026 – starší měsíce mají hostitelé
   zpracované ručně (4. 12.). Rezervace z doby před připojením Smoobu (hromadný import 26. 9. a 5. 10.: bez provize,
   rozpisu ceny a počtu hostů) se neřeší – provize se nedopočítává, tabulka ji jen uvede v poznámce.
+
+## D14 – Výkon bytů průběžně každý den (rozhodnuto 4. 12. 2026)
+Hostitelé chtějí tabulku k dispozici už během měsíce a do Telegramu jen odkaz na konci měsíce. Rozhodnutí: tabulka
+aktuálního měsíce se přepisuje každý den ve **23:00** (`MESICNI_VYKON_CAS`), do skupiny při tom nic. **Poslední den
+v měsíci** po aktualizaci jde do skupiny jen „📊 Výkon bytů – <měsíc>“ a odkaz, bez čísel a komentáře; nepovede-li se
+to do půlnoci, dokončí se další den (opakování po 20 min, ⚠️ hned). Průběžná denní chyba se hlásí až druhý den po sobě.
+Zpráva 1. v měsíci v 9:00 (D13) zrušena; `/vykon` také odpovídá jen odkazem. Průběžná obsazenost počítá rezervované
+noci do konce měsíce (stav kalendáře), tabulka to uvádí.

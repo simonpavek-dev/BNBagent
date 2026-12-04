@@ -160,45 +160,96 @@ def test_google_over(mesic):
 
 # ---------------------------------------------------------------- kdy se dělá
 
-def test_prvni_den_v_mesici_v_9(mesic):
-    hodiny.zmraz(datetime(2026, 12, 1, 8, 50))
-    vykon.zkontroluj(mesic.smoobu, mesic.db)
+def _zkus(svet, *kdy):
+    for k in kdy:
+        hodiny.zmraz(k)
+        vykon.zkontroluj(svet.smoobu, svet.db)
+
+
+def _tabulky(svet):
+    return [p["json"]["tabulka"] for p in svet.google.poslane]
+
+
+def _odkazy(svet):
+    return [z["text"] for z in svet.telegram.zpravy if "📊" in z["text"]]
+
+
+def _varovani(svet):
+    return [z["text"] for z in svet.telegram.zpravy if "⚠️" in z["text"] and "Výkon bytů" in z["text"]]
+
+
+def test_kazdy_den_ve_23_bez_zpravy(mesic):
+    _zkus(mesic, datetime(2026, 11, 20, 22, 50))
     assert mesic.google.poslane == []
-    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
-    vykon.zkontroluj(mesic.smoobu, mesic.db)
-    hodiny.zmraz(datetime(2026, 12, 1, 9, 10))
-    vykon.zkontroluj(mesic.smoobu, mesic.db)
-    for kdy in (datetime(2026, 12, 1, 11, 0), datetime(2026, 12, 2, 9, 5), datetime(2026, 12, 31, 23, 50)):
-        hodiny.zmraz(kdy)                                        # za listopad už nic dalšího
-        vykon.zkontroluj(mesic.smoobu, mesic.db)
-    assert [p["json"]["tabulka"] for p in mesic.google.poslane] == ["Výkon bytů 2026-11 (listopad)"]
-    [z] = [z for z in mesic.telegram.zpravy if "📊" in z["text"]]
-    assert TABULKA in z["text"] and "Testbyt" in z["text"] and "listopad" in z["text"]
+    _zkus(mesic, datetime(2026, 11, 20, 23, 5), datetime(2026, 11, 20, 23, 40), datetime(2026, 11, 21, 9, 0))
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"]          # jednou za den
+    _zkus(mesic, datetime(2026, 11, 21, 23, 0))
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"] * 2
+    assert _odkazy(mesic) == [] and _varovani(mesic) == []                 # průběžně do skupiny nic
+    souhrn = mesic.google.poslane[-1]["json"]["listy"][0]["hodnoty"][1][0]
+    assert souhrn.startswith("Aktualizováno 21. 11. 2026 23:00") and "průběžný stav" in souhrn
 
 
-def test_neuspech_zkusi_za_hodinu_a_nahlasi_jednou(mesic):
+def test_posledni_den_jen_odkaz(mesic):
+    _zkus(mesic, datetime(2026, 11, 30, 23, 0))
+    assert _odkazy(mesic) == [f"📊 Výkon bytů – listopad 2026\n{TABULKA}"]   # jen tabulka, žádný komentář
+    assert "průběžný" not in mesic.google.poslane[-1]["json"]["listy"][0]["hodnoty"][1][0]
+    _zkus(mesic, datetime(2026, 12, 1, 0, 10), datetime(2026, 12, 1, 9, 5), datetime(2026, 12, 1, 23, 0))
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)", "Výkon bytů 2026-12 (prosinec)"]
+    assert len(_odkazy(mesic)) == 1
+
+
+def test_posledni_den_nevyjde_dokonci_po_pulnoci(mesic):
+    _zkus(mesic, datetime(2026, 11, 29, 23, 0))
     mesic.google.odpovedi.extend([requests.ConnectionError("nejde")] * 3)
-    for minuta in (0, 10, 20):
-        hodiny.zmraz(datetime(2026, 12, 1, 9, minuta))
-        vykon.zkontroluj(mesic.smoobu, mesic.db)
-    assert len(mesic.google.poslane) == 1
-    assert len([z for z in mesic.telegram.zpravy if "⚠️" in z["text"] and "Výkon bytů" in z["text"]]) == 1
-    hodiny.zmraz(datetime(2026, 12, 1, 10, 5))
-    vykon.zkontroluj(mesic.smoobu, mesic.db)
-    assert len(mesic.google.poslane) == 2
+    _zkus(mesic, datetime(2026, 11, 30, 23, 0), datetime(2026, 11, 30, 23, 10), datetime(2026, 11, 30, 23, 20),
+          datetime(2026, 11, 30, 23, 40))
+    assert len(mesic.google.poslane) == 4 and _odkazy(mesic) == []         # 23:10 se nezkouší (po 20 min)
+    assert len(_varovani(mesic)) == 1                                       # konec měsíce – hned, ale jednou
+    _zkus(mesic, datetime(2026, 12, 1, 0, 0), datetime(2026, 12, 1, 0, 30))
+    assert _tabulky(mesic)[-1] == "Výkon bytů 2026-11 (listopad)" and len(mesic.google.poslane) == 5
+    assert _odkazy(mesic) == [f"📊 Výkon bytů – listopad 2026\n{TABULKA}"]
+
+
+def test_dokonceni_tesne_pred_23_nezdrzi_denni_aktualizaci(mesic):
+    _zkus(mesic, datetime(2026, 11, 29, 23, 0))
+    mesic.google.odpovedi.extend([requests.ConnectionError("nejde")] * 4)
+    _zkus(mesic, datetime(2026, 11, 30, 23, 0), datetime(2026, 11, 30, 23, 20), datetime(2026, 11, 30, 23, 40),
+          datetime(2026, 12, 1, 0, 0))                                      # Google nejde ani po půlnoci
+    _zkus(mesic, datetime(2026, 12, 1, 22, 50), datetime(2026, 12, 1, 23, 0))
+    assert _tabulky(mesic)[-2:] == ["Výkon bytů 2026-11 (listopad)", "Výkon bytů 2026-12 (prosinec)"]
+    assert len(_odkazy(mesic)) == 1
+
+
+def test_denni_chyba_hlasi_az_druhy_den(mesic):
+    _zkus(mesic, datetime(2026, 11, 20, 23, 0))
+    mesic.google.odpovedi.extend([requests.ConnectionError("nejde")] * 4)
+    _zkus(mesic, datetime(2026, 11, 21, 23, 0), datetime(2026, 11, 21, 23, 20), datetime(2026, 11, 21, 23, 40))
+    assert _varovani(mesic) == []                                           # jeden den výpadku nevadí
+    _zkus(mesic, datetime(2026, 11, 22, 23, 0))                              # druhý den chyby → upozornění
+    assert len(_varovani(mesic)) == 1
+    _zkus(mesic, datetime(2026, 11, 22, 23, 20), datetime(2026, 11, 22, 23, 40))   # 23:20 už projde
+    assert len(_varovani(mesic)) == 1 and len(mesic.google.poslane) == 6
+
+
+def test_zapnuti_uprostred_mesice_neposila_minuly(mesic):
+    _zkus(mesic, datetime(2026, 12, 4, 16, 0))
+    assert mesic.google.poslane == []
+    _zkus(mesic, datetime(2026, 12, 4, 23, 5))
+    assert _tabulky(mesic) == ["Výkon bytů 2026-12 (prosinec)"] and _odkazy(mesic) == []
 
 
 def test_vypnuto(mesic, monkeypatch):
     monkeypatch.setattr(config, "MESICNI_VYKON", False)
-    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
+    hodiny.zmraz(datetime(2026, 11, 30, 23, 5))
     mesic.cyklus()
     assert mesic.google.poslane == []
 
 
 def test_hlavni_smycka(mesic):
-    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))   # zapnuto až 4. – za listopad se udělá hned
+    hodiny.zmraz(datetime(2026, 11, 30, 23, 5))
     mesic.cyklus()
-    assert len(mesic.google.poslane) == 1
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"] and len(_odkazy(mesic)) == 1
 
 
 # ---------------------------------------------------------------- /vykon v Telegramu
@@ -216,7 +267,7 @@ def test_prikaz_vykon(mesic):
     hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
     mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon@Conrad_bot říjen")
     assert mesic.google.poslane[-1]["json"]["tabulka"] == "Výkon bytů 2026-10 (říjen)"
-    assert any(TABULKA in z["text"] and "říjen" in z["text"] for z in mesic.telegram.zpravy)
+    assert f"📊 Výkon bytů – říjen 2026\n{TABULKA}" in [z["text"] for z in mesic.telegram.zpravy]   # jen odkaz
 
 
 @pytest.mark.parametrize("text, cast", [("/vykon 2027-03", "budoucí"), ("/vykon blabla", "Napiš měsíc")])
@@ -234,11 +285,10 @@ def test_prikaz_vykon_vypnuty(svet):
 def test_prubezny_mesic_na_vyzadani_neblokuje_automatiku(mesic):
     hodiny.zmraz(datetime(2026, 11, 20, 12, 0))
     mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon listopad")
-    assert any("průběžná" in z["text"] for z in mesic.telegram.zpravy)
-    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
-    vykon.zkontroluj(mesic.smoobu, mesic.db)
-    assert [p["json"]["tabulka"] for p in mesic.google.poslane] == ["Výkon bytů 2026-11 (listopad)"] * 2
-    assert len([z for z in mesic.telegram.zpravy if "📊" in z["text"]]) == 2
+    assert f"📊 Výkon bytů – listopad 2026 (průběžně)\n{TABULKA}" in [z["text"] for z in mesic.telegram.zpravy]
+    _zkus(mesic, datetime(2026, 11, 20, 23, 5), datetime(2026, 11, 30, 23, 5))
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"] * 3
+    assert _odkazy(mesic)[-1] == f"📊 Výkon bytů – listopad 2026\n{TABULKA}"
 
 
 def test_prikaz_v_nabidce():
