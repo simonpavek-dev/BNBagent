@@ -12,8 +12,8 @@ Data jsou ze Smoobu (rezervace, které do měsíce zasahují). Výpočet:
 - měna: z detailu ceny (price-details), jinak podle kanálu (MENA_KANALU); přepočet na Kč kurzem ČNB ke dni příjezdu.
 
 Tabulka aktuálního měsíce se přepisuje každý den v MESICNI_VYKON_CAS (23:00) – je k dispozici už během měsíce;
-poslední den v měsíci jde do skupiny jen odkaz (hlavní smyčka, zkontroluj). Na vyžádání /vykon <měsíc> (odpovez)
-či `python -m agent vykon <měsíc>`.
+poslední den v měsíci jde do skupiny jen odkaz (hlavní smyčka, zkontroluj). Na vyžádání /tabulka <měsíc> (odpovez)
+či `python -m agent vykon <měsíc…> [--do-skupiny]`.
 """
 import calendar
 import logging
@@ -52,11 +52,11 @@ def nazev_mesice(rok, mesic):
 
 
 def mesic_z_textu(text, dnes):
-    """„listopad“, „listopadu 2026“, „2026-11“, „11/2026“, „11.2026“, prázdné = minulý měsíc → (rok, měsíc), jinak None.
+    """„listopad“, „listopadu 2026“, „2026-11“, „11/2026“, „11.2026“, prázdné = aktuální měsíc → (rok, měsíc), jinak None.
     Měsíc bez roku = poslední takový měsíc, který už začal."""
     t = _bez_diakritiky(text).strip()
     if not t:
-        return _predchozi(dnes.year, dnes.month)
+        return dnes.year, dnes.month
     m = re.fullmatch(r"(\d{4})-(\d{1,2})", t) or re.fullmatch(r"(\d{1,2})\s*[/.]\s*(\d{4})", t)
     if m:
         a, b = int(m.group(1)), int(m.group(2))
@@ -377,15 +377,32 @@ def _aktualizuj(smoobu, db, ted, rok, mesic, denni, posli_odkaz):
         db.uloz_nastaveni(_klic("odeslano", rok, mesic), ted.isoformat(timespec="seconds"))
 
 
+def posli_odkazy(smoobu, db, mesice):
+    """Jednorázově do skupiny (CLI `vykon … --do-skupiny`): tabulky zadaných měsíců přepočítá a pošle jednu zprávu
+    s odkazy. Měsíc, který se nepovede, je ve zprávě jako ⚠️."""
+    dnes = hodiny.ted().date()
+    casti = []
+    for rok, mesic in mesice:
+        try:
+            casti.append(_odkaz(rok, mesic, vytvor(smoobu, db, rok, mesic), prubezne=(rok, mesic) == (dnes.year, dnes.month)))
+        except Exception as e:
+            log.exception("Výkon bytů %s-%02d", rok, mesic)
+            casti.append(f"⚠️ Výkon bytů za {nazev_mesice(rok, mesic)} se nepodařilo uložit do Google tabulky: "
+                         f"{str(e)[:200]}")
+    text = "\n\n".join(casti)
+    oznameni.posli(text)
+    return text
+
+
 def odpovez(smoobu, db, prikaz_id, text):
-    """/vykon <měsíc> ve skupině hostitelů – odpoví odkazem na (právě přepsanou) tabulku."""
+    """/tabulka <měsíc> ve skupině hostitelů (bez měsíce = aktuální) – přepočítá tabulku a odpoví odkazem."""
     if not config.MESICNI_VYKON:
         oznameni.posli_hned("Měsíční vyhodnocení je vypnuté (MESICNI_VYKON v .env).", odpoved_na=prikaz_id)
         return
     dnes = hodiny.ted().date()
     mesic = mesic_z_textu(text, dnes)
     if not mesic:
-        oznameni.posli_hned("Napiš měsíc, např. /vykon listopad, /vykon 2026-11 (bez měsíce = minulý měsíc).",
+        oznameni.posli_hned("Napiš měsíc, např. /tabulka listopad, /tabulka 2026-11 (bez měsíce = aktuální měsíc).",
                             odpoved_na=prikaz_id)
         return
     if mesic > (dnes.year, dnes.month):

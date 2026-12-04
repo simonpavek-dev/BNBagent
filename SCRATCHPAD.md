@@ -5,6 +5,8 @@ Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na ko
 ## Hotovo
 - P4.10 (větev `p4-10-vykon-denne`): tabulka aktuálního měsíce se přepisuje denně ve 23:00 (`MESICNI_VYKON_CAS`),
   poslední den jen odkaz do skupiny, po půlnoci dokončení, ⚠️ až po 2 dnech chyb; /vykon jen odkaz (D14).
+- P4.11 (větev `p4-11-tabulka`): příkaz `/tabulka` (bez měsíce = aktuální), CLI `vykon <měsíce…> --do-skupiny`;
+  5. 12. 9:00 jednorázově listopad + prosinec do skupiny (systemd-run timer `conrad-tabulky-5-12`).
 - P4.9 (větev `p4-9-mesicni-vykon`): měsíční vyhodnocení bytů (D13, `MESICNI_VYKON`, `vykon.py`, `google_tabulky.py`,
   `kurzy.py`, `server/google-apps-script.gs`): 1. v měsíci v 9:00 Google tabulka za minulý měsíc (Souhrn + list
   na byt), `/vykon <měsíc>`, CLI `vykon`. Zapnuto na serveru 4. 12. (Google složka 01_Provoz přes `GOOGLE_SLOZKA`), listopad

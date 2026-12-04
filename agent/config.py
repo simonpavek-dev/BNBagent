@@ -100,7 +100,7 @@ UKLID_KONTROLA_HODINA = int(os.getenv("UKLID_KONTROLA_HODINA", "14"))  # v den p
 TIMEZONE = "Europe/Prague"
 
 # Měsíční vyhodnocení bytů (vykon.py, D13, D14): ano = Google tabulka aktuálního měsíce (obsazenost, průměrná cena za
-# noc, tržba) se přepíše každý den v MESICNI_VYKON_CAS, poslední den v měsíci jde do skupiny odkaz; příkaz /vykon. Zápis na Google Disk přes Google Apps Script
+# noc, tržba) se přepíše každý den v MESICNI_VYKON_CAS, poslední den v měsíci jde do skupiny odkaz; příkaz /tabulka. Zápis na Google Disk přes Google Apps Script
 # (server/google-apps-script.gs): URL nasazené webové aplikace a tajný klíč, který je i ve skriptu.
 MESICNI_VYKON = os.getenv("MESICNI_VYKON", "ne").strip().lower() == "ano"
 MESICNI_VYKON_CAS = os.getenv("MESICNI_VYKON_CAS", "23:00").strip()

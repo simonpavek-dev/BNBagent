@@ -152,3 +152,6 @@ v měsíci** po aktualizaci jde do skupiny jen „📊 Výkon bytů – <měsíc
 to do půlnoci, dokončí se další den (opakování po 20 min, ⚠️ hned). Průběžná denní chyba se hlásí až druhý den po sobě.
 Zpráva 1. v měsíci v 9:00 (D13) zrušena; `/vykon` také odpovídá jen odkazem. Průběžná obsazenost počítá rezervované
 noci do konce měsíce (stav kalendáře), tabulka to uvádí.
+Doplněno 4. 12. 2026: příkaz se jmenuje **`/tabulka`** (bez měsíce = aktuální měsíc; `/vykon` funguje dál jako
+původní název, v nabídce není). Jednorázově 5. 12. v 9:00 odkazy na listopad a průběžný prosinec (systemd-run na
+serveru, `python -m agent vykon 2026-11 2026-12 --do-skupiny`); dál prosinec až poslední den nebo na `/tabulka`.

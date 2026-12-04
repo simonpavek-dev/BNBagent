@@ -25,7 +25,7 @@ Znalostní báze = YAML v `znalostni-baze/` (skutečné byty nejsou v gitu). Tes
 - `podpis.py` – podpis jen v první naší zprávě a po skončení pobytu (doplňuje kód, model ne); volají `prace`, `navrhy`, `spravce`, `uklidy`.
 - `odjezdy.py` – zpráva den před odjezdem v 15:00 (check-out, otázka na čas odjezdu, sleva pro vracející se) a prosba o hodnocení v den odjezdu ze šablony; volá hlavní smyčka.
 - `cas_odjezdu.py` – čas odjezdu od hosta (pole `cas_odjezdu` modelu) → API aplikace úklidů (`PATCH /api/agent/stays`), fronta s opakováním; volá `prace`, hlavní smyčka, `kontrola`.
-- `vykon.py` – měsíční vyhodnocení bytů (obsazenost, průměrná cena, tržba hrubá/čistá v Kč) → Google tabulka; denně ve 23:00 (poslední den odkaz do skupiny) a /vykon; volají hlavní smyčka, `telegram_ovladani`, CLI `vykon`.
+- `vykon.py` – měsíční vyhodnocení bytů (obsazenost, průměrná cena, tržba hrubá/čistá v Kč) → Google tabulka; denně ve 23:00 (poslední den odkaz do skupiny) a /tabulka; volají hlavní smyčka, `telegram_ovladani`, CLI `vykon`.
 - `google_tabulky.py` – zápis tabulek na Google Disk přes Apps Script webovou aplikaci (`server/google-apps-script.gs`); volá `vykon`, `kontrola`.
 - `kurzy.py` – denní kurzy ČNB (Kč za jednotku, pamatuje si je v DB); volá `vykon`.
 - `kody.py` – platný kód keyboxu pro rezervaci (aplikace úklidů / znalostní báze); volají `prace`, `spravce`.

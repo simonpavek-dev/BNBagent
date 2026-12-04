@@ -252,10 +252,10 @@ def test_hlavni_smycka(mesic):
     assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"] and len(_odkazy(mesic)) == 1
 
 
-# ---------------------------------------------------------------- /vykon v Telegramu
+# ---------------------------------------------------------------- /tabulka v Telegramu
 
 @pytest.mark.parametrize("text, cekany", [
-    ("", (2026, 11)), ("listopad", (2026, 11)), ("Listopadu 2026", (2026, 11)), ("2026-10", (2026, 10)),
+    ("", (2026, 12)), ("listopad", (2026, 11)), ("Listopadu 2026", (2026, 11)), ("2026-10", (2026, 10)),
     ("10/2026", (2026, 10)), ("10.2026", (2026, 10)), ("září", (2026, 9)), ("prosinec", (2026, 12)),
     ("leden", (2026, 1)), ("červenec", (2026, 7)), ("června", (2026, 6)), ("cokoli", None), ("2026-13", None),
 ])
@@ -263,14 +263,27 @@ def test_mesic_z_textu(text, cekany):
     assert vykon.mesic_z_textu(text, date(2026, 12, 4)) == cekany
 
 
-def test_prikaz_vykon(mesic):
+def test_prikaz_tabulka_bez_mesice_je_aktualni(mesic):
     hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
-    mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon@Conrad_bot říjen")
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/tabulka")
+    assert _tabulky(mesic) == ["Výkon bytů 2026-12 (prosinec)"]
+    assert f"📊 Výkon bytů – prosinec 2026 (průběžně)\n{TABULKA}" in [z["text"] for z in mesic.telegram.zpravy]
+
+
+def test_prikaz_vykon_zustava_jako_alias(mesic):
+    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon listopad")
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"]
+
+
+def test_prikaz_tabulka(mesic):
+    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/tabulka@Conrad_bot říjen")
     assert mesic.google.poslane[-1]["json"]["tabulka"] == "Výkon bytů 2026-10 (říjen)"
     assert f"📊 Výkon bytů – říjen 2026\n{TABULKA}" in [z["text"] for z in mesic.telegram.zpravy]   # jen odkaz
 
 
-@pytest.mark.parametrize("text, cast", [("/vykon 2027-03", "budoucí"), ("/vykon blabla", "Napiš měsíc")])
+@pytest.mark.parametrize("text, cast", [("/tabulka 2027-03", "budoucí"), ("/tabulka blabla", "Napiš měsíc")])
 def test_prikaz_vykon_spatny_mesic(mesic, text, cast):
     hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
     mesic.telegram.napis(mesic.smoobu, mesic.db, text)
@@ -278,13 +291,13 @@ def test_prikaz_vykon_spatny_mesic(mesic, text, cast):
 
 
 def test_prikaz_vykon_vypnuty(svet):
-    svet.telegram.napis(svet.smoobu, svet.db, "/vykon")
+    svet.telegram.napis(svet.smoobu, svet.db, "/tabulka")
     assert any("vypnut" in z["text"] for z in svet.telegram.zpravy)
 
 
 def test_prubezny_mesic_na_vyzadani_neblokuje_automatiku(mesic):
     hodiny.zmraz(datetime(2026, 11, 20, 12, 0))
-    mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon listopad")
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/tabulka")
     assert f"📊 Výkon bytů – listopad 2026 (průběžně)\n{TABULKA}" in [z["text"] for z in mesic.telegram.zpravy]
     _zkus(mesic, datetime(2026, 11, 20, 23, 5), datetime(2026, 11, 30, 23, 5))
     assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)"] * 3
@@ -292,7 +305,25 @@ def test_prubezny_mesic_na_vyzadani_neblokuje_automatiku(mesic):
 
 
 def test_prikaz_v_nabidce():
-    assert "vykon" in [p for p, _ in telegram_ovladani.PRIKAZY]
+    prikazy = [p for p, _ in telegram_ovladani.PRIKAZY]
+    assert "tabulka" in prikazy and "vykon" not in prikazy
+
+
+def test_odkazy_do_skupiny_jednou_zpravou(mesic):
+    """Jednorázově (python -m agent vykon 2026-11 2026-12 --do-skupiny): obě tabulky přepočítá, jedna zpráva."""
+    hodiny.zmraz(datetime(2026, 12, 5, 9, 0))
+    vykon.posli_odkazy(mesic.smoobu, mesic.db, [(2026, 11), (2026, 12)])
+    assert _tabulky(mesic) == ["Výkon bytů 2026-11 (listopad)", "Výkon bytů 2026-12 (prosinec)"]
+    assert _odkazy(mesic) == [f"📊 Výkon bytů – listopad 2026\n{TABULKA}\n\n"
+                              f"📊 Výkon bytů – prosinec 2026 (průběžně)\n{TABULKA}"]
+
+
+def test_odkazy_do_skupiny_chyba_jedne_tabulky(mesic):
+    hodiny.zmraz(datetime(2026, 12, 5, 9, 0))
+    mesic.google.odpovedi.append(requests.ConnectionError("nejde"))
+    vykon.posli_odkazy(mesic.smoobu, mesic.db, [(2026, 11), (2026, 12)])
+    [text] = _odkazy(mesic)
+    assert text.startswith("⚠️ Výkon bytů za listopad 2026 se nepodařilo") and text.endswith(TABULKA)
 
 
 # ---------------------------------------------------------------- kurzy ČNB

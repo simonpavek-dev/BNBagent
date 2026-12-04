@@ -174,7 +174,7 @@ def spustit(_args):
     if oznameni.telegram_zapnuty():  # nabídka příkazů po napsání „/“ ve skupině
         oznameni.nastav_prikazy([(p, d) for p, d in telegram_ovladani.PRIKAZY
                                  if {"status": config.PRIKAZ_STATUS, "odkaz": config.PRIKAZ_ODKAZ,
-                                     "prehled": config.TYDENNI_PREHLED, "vykon": config.MESICNI_VYKON}.get(p, True)])
+                                     "prehled": config.TYDENNI_PREHLED, "tabulka": config.MESICNI_VYKON}.get(p, True)])
     chyby_za_sebou = 0
     dalsi_kontrola = 0.0
     posledni_tik = time.time()
@@ -258,15 +258,20 @@ def kontrola_kalendare(_args):
 
 
 def vykon_cli(args):
-    """Google tabulka s výkonem bytů za zadaný měsíc (i zpětně) – odkaz vypíše, do skupiny nic neposílá."""
+    """Google tabulka s výkonem bytů za zadané měsíce (bez měsíce = aktuální) – odkazy vypíše; s --do-skupiny je
+    pošle jednou zprávou do skupiny (např. jednorázově naplánované přes systemd-run)."""
     nastav_log()
     if not google_tabulky.zapnuto():
         raise SystemExit("Chybí GOOGLE_SKRIPT_URL nebo GOOGLE_SKRIPT_KLIC v .env (viz README).")
-    mesic = vykon.mesic_z_textu(" ".join(args.mesic), kontext.dnes())
-    if not mesic:
-        raise SystemExit("Neznámý měsíc – např. 2026-11 nebo listopad.")
-    url = vykon.vytvor(prace.vytvor_smoobu(), prace.vytvor_db(), *mesic)
-    print(f"{vykon.nazev_tabulky(*mesic)}: {url}")
+    mesice = [vykon.mesic_z_textu(m, kontext.dnes()) for m in args.mesic or [""]]
+    if not all(mesice):
+        raise SystemExit("Neznámý měsíc – např. 2026-11 nebo listopad (každý měsíc zvlášť).")
+    smoobu, db = prace.vytvor_smoobu(), prace.vytvor_db()
+    if args.do_skupiny:
+        print(vykon.posli_odkazy(smoobu, db, mesice))
+        return
+    for mesic in mesice:
+        print(f"{vykon.nazev_tabulky(*mesic)}: {vykon.vytvor(smoobu, db, *mesic)}")
 
 
 def dashboard(_args):
@@ -292,7 +297,8 @@ def main():
     sub.add_parser("dashboard").set_defaults(fn=dashboard)
     sub.add_parser("kontrola-kalendare").set_defaults(fn=kontrola_kalendare)
     v = sub.add_parser("vykon", help="Google tabulka s výkonem bytů za měsíc")
-    v.add_argument("mesic", nargs="*", help="např. 2026-11 nebo listopad (bez měsíce = minulý)")
+    v.add_argument("mesic", nargs="*", help="např. 2026-11 nebo listopad, víc měsíců mezerou (bez měsíce = aktuální)")
+    v.add_argument("--do-skupiny", action="store_true", help="odkazy poslat jednou zprávou do Telegram skupiny")
     v.set_defaults(fn=vykon_cli)
     pr = sub.add_parser("prijezdy")
     pr.add_argument("--zitra", action="store_true", help="připravit instrukce pro zítřejší příjezdy")

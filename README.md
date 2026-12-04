@@ -159,8 +159,9 @@ ukazatele proti minulému měsíci, poznámky a rezervace v měsíci (bez jmen h
 - Rezervace přes přelom měsíce se dělí podle nocí (cena i provize poměrem). Storna se nepočítají.
 - **Kč**: ceny v EUR (Booking) se převádí kurzem ČNB ke dni příjezdu. Čistá tržba = hrubá − provize platformy, kterou
   uvádí Smoobu; když ji Smoobu nezná, je to v poznámce (čistá je pak ve skutečnosti nižší).
-- Na požádání: `/vykon listopad`, `/vykon 2026-10` (bez měsíce = minulý) – tabulku hned přepočítá a pošle odkaz.
-  Ze serveru: `python -m agent vykon 2026-10` (odkaz vypíše, do skupiny nic nepošle). Stejný měsíc znovu = tabulka
+- Na požádání: `/tabulka` (aktuální měsíc), `/tabulka listopad`, `/tabulka 2026-10` – tabulku hned přepočítá a pošle
+  odkaz. Ze serveru: `python -m agent vykon 2026-11 2026-12` (odkazy vypíše; s `--do-skupiny` je pošle jednou zprávou
+  do skupiny). Stejný měsíc znovu = tabulka
   se přepíše.
 
 **Nastavení (jednou):** na <https://script.google.com> → Nový projekt → celý obsah nahradit souborem
