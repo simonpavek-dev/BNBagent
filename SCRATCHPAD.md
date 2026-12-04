@@ -3,6 +3,8 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.8 (větev `p4-8-presny-cas-odjezdu`): do aplikace úklidů přesně čas od hosta, pojistka `je_ve_zprave`
+  (čas musí stát ve zprávě hosta), rozmezí → pozdější, čas po check-outu bez hlášení (D12 doplněk).
 - P4.7 (větev `p4-7-cas-odjezdu`): čas odjezdu do aplikace úklidů (D12, `CAS_ODJEZDU`, `cas_odjezdu.py`):
   zpráva před odjezdem v 15:00 s otázkou, pole `cas_odjezdu` modelu → PATCH API, fronta 12 h; Školská check-out 11:00.
 - P4.6 (větev `p4-6-conrad`): agent přejmenován Vasil → **Conrad** (D11): oslovení „Conrade/Conrad/Konrade“,

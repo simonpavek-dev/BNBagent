@@ -207,7 +207,7 @@ def _vyrid_jednu(smoobu, db, r, zpravy, zprava, davka=None):
     odeslano = False
     if vysledek.get("cas_odjezdu"):  # host oznámil, v kolik odjede → aplikace úklidů (CAS_ODJEZDU)
         try:
-            cas_odjezdu.zapis(db, r, vysledek["cas_odjezdu"], _hlavicka(r))
+            cas_odjezdu.zapis(db, r, vysledek["cas_odjezdu"], _hlavicka(r), host_text)
         except Exception:  # zápis do aplikace úklidů nesmí zastavit odpověď hostovi
             log.exception("Čas odjezdu do aplikace úklidů")
             oznameni.posli(f"⚠️ Host oznámil čas odjezdu {vysledek['cas_odjezdu']}, ale zápis do aplikace úklidů "

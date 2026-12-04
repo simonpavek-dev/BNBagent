@@ -119,7 +119,10 @@ S `CAS_ODJEZDU=ano` se zpráva před odjezdem hosta zeptá, v kolik zhruba odjed
 nám to s úklidem). Čas, který host napíše – v odpovědi i kdykoli jindy během pobytu – Conrad zapíše přes API do
 aplikace úklidů (`PATCH /api/agent/stays`, klíč `UKLIDY_API_KLIC` v `.env`) k pobytu podle `uklidy_nazev` bytu a dat
 pobytu. Uklízečky ho pak vidí u úklidu. Hostovi krátce poděkuje a do skupiny přijde „🧹 Čas odjezdu zapsán…“.
-Čas pozdější než check-out nezapíše – pozdní check-out je na vás. Když aplikace nejde, zkouší to dalších 12 hodin;
+Zapíše **přesně ten čas, který host napsal** – „letíme v 8“ → 08:00, nic neodečítá ani neodhaduje; u rozmezí
+(„mezi 8 a 9“) pozdější čas. Bez konkrétního času („brzy ráno“, „za hodinu“) nezapíše nic. Pojistka v kódu
+(`cas_odjezdu.je_ve_zprave`) pustí jen čas, který ve zprávě hosta opravdu stojí (číslem, nebo slovem česky, anglicky
+či německy). Čas pozdější než check-out (pozdní let, vlak) nezapíše – platí standardní check-out. Když aplikace nejde, zkouší to dalších 12 hodin;
 když se zápis nepovede (pobyt v aplikaci není, špatný klíč), přijde ⚠️ s prosbou zapsat čas ručně. Když host
 neodpoví, nic se nezapisuje – uklízečka vidí standardní check-out. `python -m agent kontrola` ověří klíč.
 
