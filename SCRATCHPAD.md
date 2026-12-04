@@ -3,6 +3,9 @@
 Pracovní poznámky mezi úkoly. Na začátku každého úkolu přečíst, na konci aktualizovat.
 
 ## Hotovo
+- P4.9 (větev `p4-9-mesicni-vykon`): měsíční vyhodnocení bytů (D13, `MESICNI_VYKON`, `vykon.py`, `google_tabulky.py`,
+  `kurzy.py`, `server/google-apps-script.gs`): 1. v měsíci v 9:00 Google tabulka za minulý měsíc (Souhrn + list
+  na byt), `/vykon <měsíc>`, CLI `vykon`. Čeká na nastavení Apps Scriptu hostitelem, pak zpětně 2026-09 až 2026-11.
 - P4.8 (větev `p4-8-presny-cas-odjezdu`): do aplikace úklidů přesně čas od hosta, pojistka `je_ve_zprave`
   (čas musí stát ve zprávě hosta), rozmezí → pozdější, čas po check-outu bez hlášení (D12 doplněk).
 - P4.7 (větev `p4-7-cas-odjezdu`): čas odjezdu do aplikace úklidů (D12, `CAS_ODJEZDU`, `cas_odjezdu.py`):

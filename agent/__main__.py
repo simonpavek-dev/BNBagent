@@ -17,8 +17,8 @@ import sys
 import time
 from datetime import datetime, timedelta
 
-from . import (cas_odjezdu, config, hodiny, kontext, legislativa, navrhy, odchozi, odjezdy, oznameni, prace, prehled,
-               stav_bytu, telegram_ovladani, uklidy, znalosti)
+from . import (cas_odjezdu, config, google_tabulky, hodiny, kontext, legislativa, navrhy, odchozi, odjezdy, oznameni, prace, prehled,
+               stav_bytu, telegram_ovladani, uklidy, vykon, znalosti)
 from .smoobu import SmoobuOvereni
 
 
@@ -58,6 +58,10 @@ def kontrola(_args):
         api_ok, text = cas_odjezdu.over()  # skutečné volání GET /api/agent/stays (jen čte)
         print(f"  {'✅' if api_ok else '❌'} {text}")
         ok = ok and api_ok
+    if config.MESICNI_VYKON:
+        google_ok, text = google_tabulky.over()  # skutečné volání Google skriptu (jen ověří klíč)
+        print(f"  {'✅' if google_ok else '❌'} {text}")
+        ok = ok and google_ok
     if config.REZIM not in ("navrh", "ostre"):
         print("  ❌ REZIM musí být 'navrh' nebo 'ostre'")
         ok = False
@@ -146,6 +150,8 @@ def jeden_cyklus(smoobu, db):
             and db.nastaveni("tydenni_prehled_den") != ted.date().isoformat()):  # neděle večer
         if _krok(db, "týdenní přehled", prehled.posli, db):
             db.uloz_nastaveni("tydenni_prehled_den", ted.date().isoformat())
+    if config.MESICNI_VYKON:  # 1. v měsíci Google tabulka za předchozí měsíc
+        _krok(db, "měsíční vyhodnocení", vykon.zkontroluj, smoobu, db)
     return ted
 
 
@@ -168,7 +174,7 @@ def spustit(_args):
     if oznameni.telegram_zapnuty():  # nabídka příkazů po napsání „/“ ve skupině
         oznameni.nastav_prikazy([(p, d) for p, d in telegram_ovladani.PRIKAZY
                                  if {"status": config.PRIKAZ_STATUS, "odkaz": config.PRIKAZ_ODKAZ,
-                                     "prehled": config.TYDENNI_PREHLED}.get(p, True)])
+                                     "prehled": config.TYDENNI_PREHLED, "vykon": config.MESICNI_VYKON}.get(p, True)])
     chyby_za_sebou = 0
     dalsi_kontrola = 0.0
     posledni_tik = time.time()
@@ -251,6 +257,18 @@ def kontrola_kalendare(_args):
     print("\n".join(problemy) or "Kalendář je v pořádku.")
 
 
+def vykon_cli(args):
+    """Google tabulka s výkonem bytů za zadaný měsíc (i zpětně) – odkaz vypíše, do skupiny nic neposílá."""
+    nastav_log()
+    if not google_tabulky.zapnuto():
+        raise SystemExit("Chybí GOOGLE_SKRIPT_URL nebo GOOGLE_SKRIPT_KLIC v .env (viz README).")
+    mesic = vykon.mesic_z_textu(" ".join(args.mesic), kontext.dnes())
+    if not mesic:
+        raise SystemExit("Neznámý měsíc – např. 2026-11 nebo listopad.")
+    url = vykon.vytvor(prace.vytvor_smoobu(), prace.vytvor_db(), *mesic)
+    print(f"{vykon.nazev_tabulky(*mesic)}: {url}")
+
+
 def dashboard(_args):
     nastav_log()
     from . import dashboard as panel
@@ -273,6 +291,9 @@ def main():
     sub.add_parser("hodnoceni").set_defaults(fn=hodnoceni)
     sub.add_parser("dashboard").set_defaults(fn=dashboard)
     sub.add_parser("kontrola-kalendare").set_defaults(fn=kontrola_kalendare)
+    v = sub.add_parser("vykon", help="Google tabulka s výkonem bytů za měsíc")
+    v.add_argument("mesic", nargs="*", help="např. 2026-11 nebo listopad (bez měsíce = minulý)")
+    v.set_defaults(fn=vykon_cli)
     pr = sub.add_parser("prijezdy")
     pr.add_argument("--zitra", action="store_true", help="připravit instrukce pro zítřejší příjezdy")
     pr.set_defaults(fn=prijezdy)

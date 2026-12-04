@@ -145,6 +145,27 @@ přišlo a kolik jich Conrad vyřídil sám, kde vás potřeboval (dotaz hosta, 
 co doplnit do znalostní báze, aby to příště zvládl sám – i s hotovou větou „Conrade, do … doplň: …“. Věci, o kterých
 musíte rozhodnout vy (slevy, stížnosti, výjimky), doplnit nedoporučí. Kdykoli na požádání: příkaz `/prehled`.
 
+## Měsíční vyhodnocení bytů
+S `MESICNI_VYKON=ano` přijde 1. den v měsíci v `MESICNI_VYKON_HODINA` (9:00) do skupiny odkaz na Google tabulku
+„Výkon bytů RRRR-MM (měsíc)“ ve složce „Conrad – výkon bytů“ na vašem Google Disku. List **Souhrn**: všechny byty
+a Celkem – obsazenost, prodané noci, průměrná cena za noc, tržba hrubá, provize platforem, tržba čistá, počet
+rezervací, průměrná délka pobytu, podíl Airbnb/Booking a změna proti minulému měsíci. Pro každý byt vlastní list:
+ukazatele proti minulému měsíci, poznámky a rezervace v měsíci (bez jmen hostů).
+- **Obsazenost** = prodané noci / všechny noci měsíce. Blokované noci se počítají jako neobsazené a jsou v poznámce.
+- Rezervace přes přelom měsíce se dělí podle nocí (cena i provize poměrem). Storna se nepočítají.
+- **Kč**: ceny v EUR (Booking) se převádí kurzem ČNB ke dni příjezdu. Čistá tržba = hrubá − provize platformy, kterou
+  uvádí Smoobu; když ji Smoobu nezná, je to v poznámce (čistá je pak ve skutečnosti nižší).
+- Na požádání: `/vykon listopad`, `/vykon 2026-10` (bez měsíce = minulý). U běžícího měsíce jsou čísla průběžná.
+  Ze serveru: `python -m agent vykon 2026-10` (odkaz vypíše, do skupiny nic nepošle). Stejný měsíc znovu = tabulka
+  se přepíše.
+
+**Nastavení (jednou):** na <https://script.google.com> → Nový projekt → celý obsah nahradit souborem
+`server/google-apps-script.gs` s vyplněným klíčem (`KLIC`, náhodný řetězec, stejný jako `GOOGLE_SKRIPT_KLIC`) →
+Nasadit → Nové nasazení → typ Webová aplikace, Spustit jako **Já**, Přístup **Kdokoli** → povolit přístup k Disku
+a Tabulkám → adresu webové aplikace do `GOOGLE_SKRIPT_URL`. `python -m agent kontrola` ověří spojení. Skript běží ve
+vašem Google účtu, na serveru nejsou žádné přihlašovací údaje Googlu; bez klíče skript nic neudělá. Po úpravě skriptu
+je potřeba Nasadit → Spravovat nasazení → upravit → Nová verze (adresa zůstane).
+
 ## Hlídání Sněmovny
 S `HLIDANI_LEGISLATIVY=ano` Conrad hlídá Poslaneckou sněmovnu (otevřená data psp.cz) kvůli všemu, co může omezit krátkodobé
 ubytování: eTurista a evidence hostů, registrace bytů (i nařízení EU 2024/1028), limit nocí a regulace obcemi, kolaudace

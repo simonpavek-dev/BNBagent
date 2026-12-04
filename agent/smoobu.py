@@ -159,6 +159,18 @@ class Smoobu:
                 return out
             page += 1
 
+    def rezervace_v_obdobi(self, od, do):
+        """Všechny rezervace, které do období zasahují (from/to; i storna, blokace a odjezd v první den) –
+        pro měsíční vyhodnocení (vykon.py)."""
+        out, page = [], 1
+        while True:
+            data = self._request("GET", "/api/reservations", {
+                "from": od.isoformat(), "to": do.isoformat(), "pageSize": 100, "page": page})
+            out.extend(data.get("bookings", []))
+            if page >= int(data.get("page_count") or 1):
+                return out
+            page += 1
+
     def reservation(self, reservation_id):
         return self._request("GET", f"/api/reservations/{reservation_id}")
 

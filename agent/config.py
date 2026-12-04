@@ -1,5 +1,6 @@
 """Nastavení agenta – čte se ze souboru .env v kořeni projektu."""
 import os
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -97,3 +98,17 @@ DRIVEJSI_CHECKIN_OD = os.getenv("DRIVEJSI_CHECKIN_OD", "10:00").strip()
 UKLID_KONTROLA_HODINA = int(os.getenv("UKLID_KONTROLA_HODINA", "14"))  # v den příjezdu: je už uklizeno?
 
 TIMEZONE = "Europe/Prague"
+
+# Měsíční vyhodnocení bytů (vykon.py, D13): ano = 1. den v měsíci od MESICNI_VYKON_HODINA Google tabulka za předchozí
+# měsíc (obsazenost, průměrná cena za noc, tržba) a příkaz /vykon. Zápis na Google Disk přes Google Apps Script
+# (server/google-apps-script.gs): URL nasazené webové aplikace a tajný klíč, který je i ve skriptu.
+MESICNI_VYKON = os.getenv("MESICNI_VYKON", "ne").strip().lower() == "ano"
+MESICNI_VYKON_HODINA = int(os.getenv("MESICNI_VYKON_HODINA", "9"))
+GOOGLE_SKRIPT_URL = os.getenv("GOOGLE_SKRIPT_URL", "").strip()
+GOOGLE_SKRIPT_KLIC = os.getenv("GOOGLE_SKRIPT_KLIC", "").strip()
+# měna ceny podle kanálu, když ji Smoobu neuvede v detailu ceny (Booking.com u nás účtuje v EUR)
+MENA_KANALU = dict(x.split(":", 1) for x in os.getenv("MENA_KANALU", "Booking.com:EUR,Airbnb:CZK").replace(" ", "").split(",")
+                   if ":" in x)
+# od kdy má Smoobu úplná data (připojení kanálů) – u dřívějších měsíců tabulka upozorní, že pobyty mohou chybět
+_vykon_od = os.getenv("VYKON_DATA_OD", "").strip()
+VYKON_DATA_OD = date.fromisoformat(_vykon_od) if _vykon_od else None

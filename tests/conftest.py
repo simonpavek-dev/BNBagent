@@ -15,6 +15,10 @@ def bez_skutecnych_sluzeb(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "TELEGRAM_CHAT_ID", "")
     monkeypatch.setattr(config, "UKLIDY_HESLO", "")
     monkeypatch.setattr(config, "UKLIDY_API_KLIC", "", raising=False)
+    monkeypatch.setattr(config, "GOOGLE_SKRIPT_URL", "", raising=False)
+    monkeypatch.setattr(config, "GOOGLE_SKRIPT_KLIC", "", raising=False)
+    monkeypatch.setattr(config, "VYKON_DATA_OD", None, raising=False)
+    monkeypatch.setattr(config, "MENA_KANALU", {"Booking.com": "EUR", "Airbnb": "CZK"}, raising=False)
     monkeypatch.setattr(config, "ZPRAVA_PRED_ODJEZDEM_HODINA", 15, raising=False)
     monkeypatch.setattr(config, "GOOGLE_MAPS_API_KEY", "", raising=False)
     # přepínače a režimy na výchozí hodnoty – testy nesmí záviset na tom, co je zapnuté ve skutečném .env
@@ -24,7 +28,7 @@ def bez_skutecnych_sluzeb(monkeypatch, tmp_path):
                      "HLASIT_AUTOMATICKE_ODPOVEDI", "POCKAT_NA_DALSI_ZPRAVY", "PODPIS_JEN_ZACATEK_A_KONEC",
                      "ZPRAVA_PRED_ODJEZDEM", "PROSBA_O_HODNOCENI", "DOPORUCENI_PODNIKU",
                      "PRIKAZ_STATUS", "TYDENNI_PREHLED", "HLIDANI_LEGISLATIVY", "PRIKAZ_ODKAZ",
-                     "CAS_ODJEZDU"):
+                     "CAS_ODJEZDU", "MESICNI_VYKON"):
         monkeypatch.setattr(config, prepinac, False, raising=False)
     monkeypatch.setattr(config, "SLEVA_NA_DALSI_POBYT_PROCENT", 0, raising=False)
     monkeypatch.setattr(config, "REZIM", "navrh")

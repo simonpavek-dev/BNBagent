@@ -1,11 +1,11 @@
 """Ovládání agenta z Telegramu: tlačítka ✅ Odeslat / ✏️ Upravit / ❌ Neposílat, odpovědi hostitele a příkazy
-/status, /odkaz, /prehled, /zrusit."""
+/status, /odkaz, /prehled, /vykon, /zrusit."""
 import logging
 
 import re
 import unicodedata
 
-from . import config, navrhy, oznameni, prehled, spravce, stav_bytu
+from . import config, navrhy, oznameni, prehled, spravce, stav_bytu, vykon
 
 log = logging.getLogger("agent")
 
@@ -97,6 +97,7 @@ def _kliknuti(smoobu, db, cq):
 PRIKAZY = [("status", "Stav bytů a kódy ke dveřím (zpráva se po 15 min smaže)"),
            ("odkaz", "Odkaz na Airbnb a Booking – /odkaz název bytu (smaže se po 10 min)"),
            ("prehled", "Přehled týdne: kde vás Conrad potřeboval a co doplnit"),
+           ("vykon", "Výkon bytů za měsíc do Google tabulky – /vykon listopad (bez měsíce = minulý)"),
            ("zrusit", "Zrušit rozpracovanou úpravu návrhu")]
 
 
@@ -117,6 +118,9 @@ def _zprava(smoobu, db, msg):
         return
     if prikaz == "/odkaz":
         stav_bytu.odkaz(db, msg.get("message_id"), " ".join(text.split()[1:]))
+        return
+    if prikaz == "/vykon":
+        vykon.odpovez(smoobu, db, msg.get("message_id"), " ".join(text.split()[1:]))
         return
     if prikaz == "/prehled":
         if config.TYDENNI_PREHLED:

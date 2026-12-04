@@ -70,6 +70,11 @@ class FakeSmoobu:
         self._selhani(self.porucha_cteni, "GET /api/reservations")
         return [dict(r) for r in self.rezervace.values() if str(od) <= r["arrival"] <= str(do)]
 
+    def rezervace_v_obdobi(self, od, do):
+        """Jako Smoobu from/to: rezervace, které do období zasahují (i storna a blokace, i odjezd v první den)."""
+        self._selhani(self.porucha_cteni, "GET /api/reservations")
+        return [dict(r) for r in self.rezervace.values() if r["arrival"] <= str(do) and r["departure"] >= str(od)]
+
     def reservation(self, rid):
         self._selhani(self.porucha_cteni, "GET /api/reservations/id")
         return dict(self.rezervace[str(rid)])

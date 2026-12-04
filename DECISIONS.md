@@ -128,3 +128,18 @@ ani neodhaduje, aby uklízečka nepřišla, když je host ještě v bytě. Rozme
 („brzy ráno“, „za hodinu“) se nezapíše nic (standardní check-out). Pojistka v kódu: čas od modelu se zapíše, jen
 když ve zprávě hosta stojí (číslem nebo slovem cs/en/de); jinak nic. Čas po check-outu (pozdní let) se nezapíše a
 sám o sobě není žádost o pozdní check-out (dřív šlo do skupiny „ℹ️ … pozdní check-out je na vás“, zrušeno).
+
+## D13 – Měsíční vyhodnocení bytů do Google tabulky (rozhodnuto 4. 12. 2026)
+Hostitelé chtějí každý měsíc výkon bytů (obsazenost, průměrná cena za noc, tržba) – jedna tabulka za měsíc, každý byt
+na vlastním listu, v Google Disku. Rozhodnutí (přepínač `MESICNI_VYKON`):
+- Tržba **hrubá i čistá v Kč**; EUR kurzem ČNB ke dni příjezdu; čistá = hrubá − provize platformy ze Smoobu, chybí-li
+  provize, poznámka (čistá je pak nadhodnocená). Rezervace přes přelom měsíce se dělí poměrem nocí.
+- **Obsazenost = prodané noci / všechny noci měsíce**; blokované noci se neodečítají, jen se uvedou v poznámce.
+- Zápis přes **Google Apps Script webovou aplikaci** v účtu hostitele (klíč `GOOGLE_SKRIPT_KLIC`). Varianty: servisní
+  účet (s osobním Gmailem nemá kde ukládat soubory – kvóta 0), OAuth (aplikace v režimu Testování ztrácí přístup
+  po 7 dnech, ověření Googlem je zdlouhavé), CSV/xlsx do skupiny (není v Disku). Apps Script nepotřebuje na serveru
+  žádné přihlašovací údaje Googlu a nevyprší.
+- **Bez tržního srovnání** (zatím): spolehlivá data o okolních bytech jsou jen placená a odhadovaná (AirROI ~0,10 USD
+  za dotaz, jen Airbnb; AirDNA jen pro firmy; PriceLabs bez API). Lze přidat později.
+- 1. v měsíci v 9:00 za předchozí měsíc + `/vykon <měsíc>`; zpětně září–listopad 2026. Smoobu má data od 26. 9. 2026
+  (`VYKON_DATA_OD`) – září může být neúplné, tabulka to uvádí.

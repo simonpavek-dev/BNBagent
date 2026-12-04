@@ -1,0 +1,247 @@
+"""Měsíční vyhodnocení bytů (přepínač MESICNI_VYKON, D13): obsazenost, průměrná cena za noc, tržba hrubá i čistá
+v Kč, každý měsíc jedna Google tabulka (Souhrn + list pro každý byt) přes Google Apps Script.
+Síť se nevolá – Smoobu, kurzy ČNB i Google jsou náhražky. Data jsou smyšlená."""
+import json
+from datetime import date, datetime
+from types import SimpleNamespace as NS
+
+import pytest
+import requests
+
+from agent import config, google_tabulky, hodiny, kurzy, telegram_ovladani, vykon
+
+URL = "https://script.google.test/exec"
+TABULKA = "https://docs.google.test/spreadsheets/d/abc/edit"
+
+
+_json = json   # parametr requests.post se jmenuje json
+
+
+class FakeGoogle:
+    """Apps Script webová aplikace: zaznamená poslané tabulky a vrátí odkaz."""
+
+    def __init__(self, monkeypatch):
+        self.poslane, self.odpovedi = [], []
+        monkeypatch.setattr(requests, "post", self.post)
+
+    def post(self, url, json=None, timeout=None):
+        self.poslane.append({"url": url, "json": _json.loads(_json.dumps(json))})   # jako po síti: jen JSON
+        o = self.odpovedi.pop(0) if self.odpovedi else {"ok": True, "url": TABULKA}
+        if isinstance(o, Exception):
+            raise o
+        return NS(status_code=200, json=lambda: o, text="")
+
+
+@pytest.fixture
+def mesic(svet, monkeypatch):
+    monkeypatch.setattr(config, "MESICNI_VYKON", True)
+    monkeypatch.setattr(config, "GOOGLE_SKRIPT_URL", URL)
+    monkeypatch.setattr(config, "GOOGLE_SKRIPT_KLIC", "test-klic")
+    monkeypatch.setattr(kurzy, "kurz", lambda mena, den, db=None: {"CZK": 1.0, "EUR": 25.0}[mena])
+    svet.google = FakeGoogle(monkeypatch)
+    s = svet.smoobu
+    # listopad 2026 (30 nocí), Testbyt
+    r = s.pridej_rezervaci("R1", date(2026, 11, 3), date(2026, 11, 7), kanal="Airbnb")       # 4 noci v listopadu
+    r.update(price=10000, **{"commission-included": 1875.0, "price-details": "Payout - CZK 8125"})
+    r = s.pridej_rezervaci("R2", date(2026, 10, 30), date(2026, 11, 3), kanal="Booking.com")  # 2 noci v říjnu, 2 v listopadu
+    r.update(price=400, **{"commission-included": None, "price-details": ""})                 # EUR, provize neznámá
+    r = s.pridej_rezervaci("R3", date(2026, 11, 10), date(2026, 11, 15), kanal="Airbnb")     # storno – nepočítá se
+    r.update(price=9000, type="cancellation")
+    r = s.pridej_rezervaci("R4", date(2026, 11, 20), date(2026, 11, 22), kanal="Blocked channel")
+    r.update(price=0, **{"is-blocked-booking": True})                                       # 2 blokované noci
+    r = s.pridej_rezervaci("R5", date(2026, 10, 28), date(2026, 11, 1), kanal="Airbnb")      # odjezd 1. 11. – v listopadu 0 nocí
+    r.update(price=8000, **{"commission-included": 1500.0})
+    return svet
+
+
+def _byt(vysledek):
+    [b] = vysledek["byty"]
+    return b
+
+
+# ---------------------------------------------------------------- výpočty
+
+def test_vypocet_mesice(mesic):
+    b = _byt(vykon.spocitej(mesic.smoobu, 2026, 11))
+    assert b["byt"] == "Testbyt" and b["noci_mesice"] == 30 and b["prodane_noci"] == 6
+    assert b["obsazenost"] == pytest.approx(6 / 30)                  # blokace se počítají jako neobsazené
+    assert b["blokovane_noci"] == 2
+    assert b["hruba"] == pytest.approx(10000 + 400 * 25 / 2)         # Booking EUR → Kč, polovina nocí v listopadu
+    assert b["adr"] == pytest.approx(15000 / 6)
+    assert b["provize"] == pytest.approx(1875) and b["cista"] == pytest.approx(15000 - 1875)
+    assert b["bez_provize"] == 1                                       # R2 – čistá tržba neúplná
+    assert b["rezervaci"] == 2 and b["prumerna_delka"] == pytest.approx(4)
+    assert b["kanaly"] == {"Airbnb": 4, "Booking.com": 2}
+    assert [r["id"] for r in b["rezervace"]] == ["R2", "R1"]
+
+
+def test_rijen_dostane_druhou_polovinu_a_odjezd_1_11(mesic):
+    b = _byt(vykon.spocitej(mesic.smoobu, 2026, 10))
+    assert b["prodane_noci"] == 2 + 4 and b["noci_mesice"] == 31      # R2: 30. a 31. 10., R5: 28.–31. 10. (4 noci)
+    assert b["hruba"] == pytest.approx(5000 + 8000)
+
+
+def test_mena_z_detailu_ceny_ma_prednost(mesic):
+    mesic.smoobu.rezervace["R2"]["price-details"] = "Total - CZK 4000"
+    assert _byt(vykon.spocitej(mesic.smoobu, 2026, 11))["hruba"] == pytest.approx(10000 + 400 * 2 / 4)  # 400 Kč, ne €
+
+
+def test_kurz_ke_dni_prijezdu(mesic, monkeypatch):
+    dny = []
+    monkeypatch.setattr(kurzy, "kurz", lambda mena, den, db=None: dny.append((mena, den)) or (25.0 if mena == "EUR" else 1.0))
+    vykon.spocitej(mesic.smoobu, 2026, 11)
+    assert ("EUR", date(2026, 10, 30)) in dny and ("EUR", date(2026, 11, 3)) not in dny
+
+
+def test_prazdny_mesic(mesic):
+    b = _byt(vykon.spocitej(mesic.smoobu, 2026, 6))
+    assert b["prodane_noci"] == 0 and b["obsazenost"] == 0 and b["adr"] is None and b["hruba"] == 0
+
+
+# ---------------------------------------------------------------- tabulka
+
+def test_tabulka_souhrn_a_list_bytu(mesic):
+    url = vykon.vytvor(mesic.smoobu, mesic.db, 2026, 11)
+    assert url == TABULKA
+    [p] = mesic.google.poslane
+    data = p["json"]
+    assert p["url"] == URL and data["klic"] == "test-klic" and data["slozka"] == "Conrad – výkon bytů"
+    assert data["tabulka"] == "Výkon bytů 2026-11 (listopad)"
+    assert [l["nazev"] for l in data["listy"]] == ["Souhrn", "Testbyt"]
+    souhrn, byt = data["listy"]
+    text = json.dumps(data, ensure_ascii=False)
+    assert "Test Host" not in text and "Test" + " Host" not in text      # bez jmen hostů
+    radek = next(r for r in souhrn["hodnoty"] if r and r[0] == "Testbyt")
+    assert radek[1] == pytest.approx(0.2) and radek[4] == pytest.approx(2500) and radek[5] == pytest.approx(15000)
+    assert any(r and r[0] == "Celkem" for r in souhrn["hodnoty"])
+    assert any("0.0%" in f["format"] for f in souhrn["formaty"]) and souhrn["zmrazit_radky"] >= 1
+    plocha = " ".join(str(x) for r in byt["hodnoty"] for x in r)
+    assert "Blokované noci: 2" in plocha and "provizi" in plocha and "kurzem ČNB" in plocha
+    zahlavi = next(r for r in byt["hodnoty"] if r and r[0] == "Příjezd")
+    assert "Kanál" in zahlavi and "Tržba v měsíci (Kč)" in zahlavi
+    obsazenost = next(r for r in byt["hodnoty"] if r and r[0] == "Obsazenost")
+    assert obsazenost[1] == pytest.approx(0.2) and obsazenost[2] == pytest.approx(6 / 31)   # srovnání s říjnem
+
+
+def test_google_chyba(mesic):
+    mesic.google.odpovedi.append({"ok": False, "chyba": "neplatný klíč"})
+    with pytest.raises(google_tabulky.GoogleChyba, match="neplatný klíč"):
+        vykon.vytvor(mesic.smoobu, mesic.db, 2026, 11)
+
+
+def test_google_over(mesic):
+    assert google_tabulky.over()[0] is True
+    assert mesic.google.poslane[-1]["json"] == {"klic": "test-klic", "akce": "test"}
+    mesic.google.odpovedi.append(requests.ConnectionError("nejde"))
+    assert google_tabulky.over()[0] is False
+
+
+# ---------------------------------------------------------------- kdy se dělá
+
+def test_prvni_den_v_mesici_v_9(mesic):
+    hodiny.zmraz(datetime(2026, 12, 1, 8, 50))
+    vykon.zkontroluj(mesic.smoobu, mesic.db)
+    assert mesic.google.poslane == []
+    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
+    vykon.zkontroluj(mesic.smoobu, mesic.db)
+    hodiny.zmraz(datetime(2026, 12, 1, 9, 10))
+    vykon.zkontroluj(mesic.smoobu, mesic.db)
+    for kdy in (datetime(2026, 12, 1, 11, 0), datetime(2026, 12, 2, 9, 5), datetime(2026, 12, 31, 23, 50)):
+        hodiny.zmraz(kdy)                                        # za listopad už nic dalšího
+        vykon.zkontroluj(mesic.smoobu, mesic.db)
+    assert [p["json"]["tabulka"] for p in mesic.google.poslane] == ["Výkon bytů 2026-11 (listopad)"]
+    [z] = [z for z in mesic.telegram.zpravy if "📊" in z["text"]]
+    assert TABULKA in z["text"] and "Testbyt" in z["text"] and "listopad" in z["text"]
+
+
+def test_neuspech_zkusi_za_hodinu_a_nahlasi_jednou(mesic):
+    mesic.google.odpovedi.extend([requests.ConnectionError("nejde")] * 3)
+    for minuta in (0, 10, 20):
+        hodiny.zmraz(datetime(2026, 12, 1, 9, minuta))
+        vykon.zkontroluj(mesic.smoobu, mesic.db)
+    assert len(mesic.google.poslane) == 1
+    assert len([z for z in mesic.telegram.zpravy if "⚠️" in z["text"] and "Výkon bytů" in z["text"]]) == 1
+    hodiny.zmraz(datetime(2026, 12, 1, 10, 5))
+    vykon.zkontroluj(mesic.smoobu, mesic.db)
+    assert len(mesic.google.poslane) == 2
+
+
+def test_vypnuto(mesic, monkeypatch):
+    monkeypatch.setattr(config, "MESICNI_VYKON", False)
+    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
+    mesic.cyklus()
+    assert mesic.google.poslane == []
+
+
+def test_hlavni_smycka(mesic):
+    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))   # zapnuto až 4. – za listopad se udělá hned
+    mesic.cyklus()
+    assert len(mesic.google.poslane) == 1
+
+
+# ---------------------------------------------------------------- /vykon v Telegramu
+
+@pytest.mark.parametrize("text, cekany", [
+    ("", (2026, 11)), ("listopad", (2026, 11)), ("Listopadu 2026", (2026, 11)), ("2026-10", (2026, 10)),
+    ("10/2026", (2026, 10)), ("10.2026", (2026, 10)), ("září", (2026, 9)), ("prosinec", (2026, 12)),
+    ("leden", (2026, 1)), ("červenec", (2026, 7)), ("června", (2026, 6)), ("cokoli", None), ("2026-13", None),
+])
+def test_mesic_z_textu(text, cekany):
+    assert vykon.mesic_z_textu(text, date(2026, 12, 4)) == cekany
+
+
+def test_prikaz_vykon(mesic):
+    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon@Conrad_bot říjen")
+    assert mesic.google.poslane[-1]["json"]["tabulka"] == "Výkon bytů 2026-10 (říjen)"
+    assert any(TABULKA in z["text"] and "říjen" in z["text"] for z in mesic.telegram.zpravy)
+
+
+@pytest.mark.parametrize("text, cast", [("/vykon 2027-03", "budoucí"), ("/vykon blabla", "Napiš měsíc")])
+def test_prikaz_vykon_spatny_mesic(mesic, text, cast):
+    hodiny.zmraz(datetime(2026, 12, 4, 16, 0))
+    mesic.telegram.napis(mesic.smoobu, mesic.db, text)
+    assert mesic.google.poslane == [] and any(cast in z["text"] for z in mesic.telegram.zpravy)
+
+
+def test_prikaz_vykon_vypnuty(svet):
+    svet.telegram.napis(svet.smoobu, svet.db, "/vykon")
+    assert any("vypnut" in z["text"] for z in svet.telegram.zpravy)
+
+
+def test_prubezny_mesic_na_vyzadani_neblokuje_automatiku(mesic):
+    hodiny.zmraz(datetime(2026, 11, 20, 12, 0))
+    mesic.telegram.napis(mesic.smoobu, mesic.db, "/vykon listopad")
+    assert any("průběžná" in z["text"] for z in mesic.telegram.zpravy)
+    hodiny.zmraz(datetime(2026, 12, 1, 9, 5))
+    vykon.zkontroluj(mesic.smoobu, mesic.db)
+    assert [p["json"]["tabulka"] for p in mesic.google.poslane] == ["Výkon bytů 2026-11 (listopad)"] * 2
+    assert len([z for z in mesic.telegram.zpravy if "📊" in z["text"]]) == 2
+
+
+def test_prikaz_v_nabidce():
+    assert "vykon" in [p for p, _ in telegram_ovladani.PRIKAZY]
+
+
+# ---------------------------------------------------------------- kurzy ČNB
+
+CNB = """03.11.2026 #213
+země|měna|množství|kód|kurz
+EMU|euro|1|EUR|24,350
+Japonsko|jen|100|JPY|15,800
+"""
+
+
+def test_kurz_cnb_a_pamet(svet, monkeypatch):
+    stazeno = []
+
+    def get(url, params=None, timeout=None, headers=None):
+        stazeno.append(params)
+        return NS(status_code=200, text=CNB, raise_for_status=lambda: None)
+    monkeypatch.setattr(requests, "get", get)
+    assert kurzy.kurz("EUR", date(2026, 11, 3), svet.db) == pytest.approx(24.35)
+    assert kurzy.kurz("JPY", date(2026, 11, 3), svet.db) == pytest.approx(0.158)
+    assert kurzy.kurz("CZK", date(2026, 11, 3), svet.db) == 1.0
+    assert stazeno == [{"date": "03.11.2026"}]                        # podruhé z paměti
+    with pytest.raises(kurzy.KurzChyba):
+        kurzy.kurz("XYZ", date(2026, 11, 3), svet.db)
