@@ -141,5 +141,6 @@ na vlastním listu, v Google Disku. Rozhodnutí (přepínač `MESICNI_VYKON`):
   žádné přihlašovací údaje Googlu a nevyprší.
 - **Bez tržního srovnání** (zatím): spolehlivá data o okolních bytech jsou jen placená a odhadovaná (AirROI ~0,10 USD
   za dotaz, jen Airbnb; AirDNA jen pro firmy; PriceLabs bez API). Lze přidat později.
-- 1. v měsíci v 9:00 za předchozí měsíc + `/vykon <měsíc>`; zpětně září–listopad 2026. Smoobu má data od 26. 9. 2026
-  (`VYKON_DATA_OD`) – září může být neúplné, tabulka to uvádí.
+- 1. v měsíci v 9:00 za předchozí měsíc + `/vykon <měsíc>`. Zpětně jen listopad 2026 – starší měsíce mají hostitelé
+  zpracované ručně (4. 12.). Rezervace z doby před připojením Smoobu (hromadný import 26. 9. a 5. 10.: bez provize,
+  rozpisu ceny a počtu hostů) se neřeší – provize se nedopočítává, tabulka ji jen uvede v poznámce.
