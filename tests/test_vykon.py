@@ -129,6 +129,23 @@ def test_google_chyba(mesic):
         vykon.vytvor(mesic.smoobu, mesic.db, 2026, 11)
 
 
+@pytest.mark.parametrize("zadano", [
+    "https://drive.google.com/drive/folders/1AbC-d_E2?usp=sharing", "https://drive.google.com/drive/u/0/folders/1AbC-d_E2",
+    "1AbC-d_E2"])
+def test_vlastni_slozka(mesic, monkeypatch, zadano):
+    monkeypatch.setattr(config, "GOOGLE_SLOZKA", zadano)
+    vykon.vytvor(mesic.smoobu, mesic.db, 2026, 11)
+    assert mesic.google.poslane[-1]["json"]["slozka_id"] == "1AbC-d_E2"
+    mesic.google.odpovedi.append({"ok": True, "slozka": "Výkonnost bytů"})
+    ok, text = google_tabulky.over()
+    assert ok and "Výkonnost bytů" in text and mesic.google.poslane[-1]["json"]["slozka_id"] == "1AbC-d_E2"
+
+
+def test_bez_vlastni_slozky_se_id_neposila(mesic):
+    vykon.vytvor(mesic.smoobu, mesic.db, 2026, 11)
+    assert "slozka_id" not in mesic.google.poslane[-1]["json"]
+
+
 def test_google_over(mesic):
     assert google_tabulky.over()[0] is True
     assert mesic.google.poslane[-1]["json"] == {"klic": "test-klic", "akce": "test"}

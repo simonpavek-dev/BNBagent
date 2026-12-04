@@ -5,8 +5,8 @@
  * nemá žádné heslo ani přístup ke Googlu – jen adresu této aplikace a tajný klíč níže (GOOGLE_SKRIPT_URL,
  * GOOGLE_SKRIPT_KLIC v .env). Bez správného klíče skript nic neudělá.
  *
- * Co umí: založí (jednou) složku, v ní tabulku s daným názvem – existuje-li, přepíše její obsah – a vrátí odkaz.
- * Nic jiného na Disku nečte ani nemaže (kromě listů uvnitř tabulek, které sám vytvořil).
+ * Co umí: ve složce GOOGLE_SLOZKA (bez ní si jednou založí vlastní) založí tabulku s daným názvem – existuje-li,
+ * přepíše její obsah – a vrátí odkaz. Nic jiného na Disku nečte ani nemaže (kromě listů uvnitř svých tabulek).
  *
  * Nastavení: viz README, oddíl „Měsíční vyhodnocení bytů“.
  */
@@ -17,11 +17,13 @@ function doPost(e) {
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (KLIC === 'SEM_VLOZTE_KLIC' || KLIC.length < 20) return odpoved({ok: false, chyba: 'skript nemá nastavený klíč'});
     if (data.klic !== KLIC) return odpoved({ok: false, chyba: 'špatný klíč'});
-    if (data.akce === 'test') return odpoved({ok: true});
+    if (data.akce === 'test') {
+      return odpoved(data.slozka_id ? {ok: true, slozka: najdiSlozku(null, data.slozka_id).getName()} : {ok: true});
+    }
     const zamek = LockService.getScriptLock();
     zamek.waitLock(60000);
     try {
-      const slozka = najdiSlozku(data.slozka);
+      const slozka = najdiSlozku(data.slozka, data.slozka_id);
       const tabulka = najdiTabulku(slozka, data.tabulka);
       zapisListy(tabulka, data.listy || []);
       return odpoved({ok: true, url: tabulka.getUrl()});
@@ -37,8 +39,18 @@ function odpoved(obsah) {
   return ContentService.createTextOutput(JSON.stringify(obsah)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Složka se založí jednou; její ID si skript pamatuje, takže ji můžete přejmenovat nebo přesunout. */
-function najdiSlozku(nazev) {
+/** Vaše složka (GOOGLE_SLOZKA); bez ní se jednou založí vlastní, její ID si skript pamatuje. */
+function najdiSlozku(nazev, id) {
+  if (id) {
+    let vase;
+    try {
+      vase = DriveApp.getFolderById(id);
+    } catch (chyba) {
+      throw new Error('složka z GOOGLE_SLOZKA neexistuje nebo k ní tento Google účet nemá přístup');
+    }
+    if (vase.isTrashed()) throw new Error('složka z GOOGLE_SLOZKA je v koši');
+    return vase;
+  }
   if (!nazev) throw new Error('chybí název složky');
   const vlastnosti = PropertiesService.getScriptProperties();
   const id = vlastnosti.getProperty('slozka_' + nazev);

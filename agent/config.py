@@ -106,6 +106,7 @@ MESICNI_VYKON = os.getenv("MESICNI_VYKON", "ne").strip().lower() == "ano"
 MESICNI_VYKON_HODINA = int(os.getenv("MESICNI_VYKON_HODINA", "9"))
 GOOGLE_SKRIPT_URL = os.getenv("GOOGLE_SKRIPT_URL", "").strip()
 GOOGLE_SKRIPT_KLIC = os.getenv("GOOGLE_SKRIPT_KLIC", "").strip()
+GOOGLE_SLOZKA = os.getenv("GOOGLE_SLOZKA", "").strip()   # odkaz na složku v Google Disku (nebo její ID)
 # měna ceny podle kanálu, když ji Smoobu neuvede v detailu ceny (Booking.com u nás účtuje v EUR)
 MENA_KANALU = dict(x.split(":", 1) for x in os.getenv("MENA_KANALU", "Booking.com:EUR,Airbnb:CZK").replace(" ", "").split(",")
                    if ":" in x)

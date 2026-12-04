@@ -17,6 +17,7 @@ def bez_skutecnych_sluzeb(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "UKLIDY_API_KLIC", "", raising=False)
     monkeypatch.setattr(config, "GOOGLE_SKRIPT_URL", "", raising=False)
     monkeypatch.setattr(config, "GOOGLE_SKRIPT_KLIC", "", raising=False)
+    monkeypatch.setattr(config, "GOOGLE_SLOZKA", "", raising=False)
     monkeypatch.setattr(config, "VYKON_DATA_OD", None, raising=False)
     monkeypatch.setattr(config, "MENA_KANALU", {"Booking.com": "EUR", "Airbnb": "CZK"}, raising=False)
     monkeypatch.setattr(config, "ZPRAVA_PRED_ODJEZDEM_HODINA", 15, raising=False)

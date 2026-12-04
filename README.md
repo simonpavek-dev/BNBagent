@@ -147,7 +147,8 @@ musíte rozhodnout vy (slevy, stížnosti, výjimky), doplnit nedoporučí. Kdyk
 
 ## Měsíční vyhodnocení bytů
 S `MESICNI_VYKON=ano` přijde 1. den v měsíci v `MESICNI_VYKON_HODINA` (9:00) do skupiny odkaz na Google tabulku
-„Výkon bytů RRRR-MM (měsíc)“ ve složce „Conrad – výkon bytů“ na vašem Google Disku. List **Souhrn**: všechny byty
+„Výkon bytů RRRR-MM (měsíc)“ ve vaší složce na Google Disku (`GOOGLE_SLOZKA` – odkaz na složku; bez něj si skript
+založí složku „Conrad – výkon bytů“). List **Souhrn**: všechny byty
 a Celkem – obsazenost, prodané noci, průměrná cena za noc, tržba hrubá, provize platforem, tržba čistá, počet
 rezervací, průměrná délka pobytu, podíl Airbnb/Booking a změna proti minulému měsíci. Pro každý byt vlastní list:
 ukazatele proti minulému měsíci, poznámky a rezervace v měsíci (bez jmen hostů).
@@ -162,7 +163,8 @@ ukazatele proti minulému měsíci, poznámky a rezervace v měsíci (bez jmen h
 **Nastavení (jednou):** na <https://script.google.com> → Nový projekt → celý obsah nahradit souborem
 `server/google-apps-script.gs` s vyplněným klíčem (`KLIC`, náhodný řetězec, stejný jako `GOOGLE_SKRIPT_KLIC`) →
 Nasadit → Nové nasazení → typ Webová aplikace, Spustit jako **Já**, Přístup **Kdokoli** → povolit přístup k Disku
-a Tabulkám → adresu webové aplikace do `GOOGLE_SKRIPT_URL`. `python -m agent kontrola` ověří spojení. Skript běží ve
+a Tabulkám → adresu webové aplikace do `GOOGLE_SKRIPT_URL`, odkaz na složku do `GOOGLE_SLOZKA`.
+`python -m agent kontrola` ověří spojení i přístup ke složce. Skript běží ve
 vašem Google účtu, na serveru nejsou žádné přihlašovací údaje Googlu; bez klíče skript nic neudělá. Po úpravě skriptu
 je potřeba Nasadit → Spravovat nasazení → upravit → Nová verze (adresa zůstane).
 
