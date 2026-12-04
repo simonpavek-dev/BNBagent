@@ -123,3 +123,8 @@ do ní otázka na čas odjezdu, B) dvě zprávy (15:00 otázka, 18:00 připomín
 nezapisuje (pozdní check-out schvalují hostitelé). Zprávu nedostane host, který v bytě pokračuje další rezervací
 (stejné jméno nebo e-mail, příjezd = den odjezdu), ani pobyt na 1 noc. Check-out Školské opraven na 11:00 (aplikace
 úklidů i pokyny pro Conrada; znalostní báze měla 10:00).
+Doplněno 4. 12. 2026: do aplikace jde **přesně čas, který host napsal** („letíme v 8“ → 08:00) – nic se neodečítá
+ani neodhaduje, aby uklízečka nepřišla, když je host ještě v bytě. Rozmezí → pozdější čas. Bez konkrétního času
+(„brzy ráno“, „za hodinu“) se nezapíše nic (standardní check-out). Pojistka v kódu: čas od modelu se zapíše, jen
+když ve zprávě hosta stojí (číslem nebo slovem cs/en/de); jinak nic. Čas po check-outu (pozdní let) se nezapíše a
+sám o sobě není žádost o pozdní check-out (dřív šlo do skupiny „ℹ️ … pozdní check-out je na vás“, zrušeno).

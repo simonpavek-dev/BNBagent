@@ -141,16 +141,52 @@ def test_aplikace_nejde_dlouho_nahlasi(odjezd):
     assert len(odjezd.api.zapisy) == pocet  # vzdal to, už nezkouší
 
 
-def test_cas_po_check_outu_nezapise(odjezd):
-    _host_napise(odjezd, "Can we leave at 12?", "12:00")
+@pytest.mark.parametrize("text, cas", [("Can we leave at 12?", "12:00"), ("Our flight is at 8 pm.", "20:00")])
+def test_cas_po_check_outu_nezapise(odjezd, text, cas):
+    """Čas po check-outu (pozdní let, žádost o pozdní check-out) se nezapíše – platí standardní check-out."""
+    _host_napise(odjezd, text, cas)
     assert odjezd.api.zapisy == []
-    assert any("12:00" in z["text"] and "pozdní check-out" in z["text"] for z in odjezd.telegram.zpravy)
+    assert not any("Čas odjezdu" in z["text"] for z in odjezd.telegram.zpravy)
 
 
-@pytest.mark.parametrize("cas", ["", "brzy ráno", "25:00"])
-def test_bez_platneho_casu_nic(odjezd, cas):
-    _host_napise(odjezd, "We leave early.", cas)
+@pytest.mark.parametrize("cas", ["", "brzy ráno", "25:00", "07:00"])  # 07:00 = model si čas domyslel
+def test_bez_casu_ve_zprave_nic(odjezd, cas):
+    _host_napise(odjezd, "We leave early in the morning.", cas)
     assert odjezd.api.zapisy == []
+    assert not any("Čas odjezdu" in z["text"] for z in odjezd.telegram.zpravy)
+
+
+def test_dopocitany_cas_se_nezapise(odjezd):
+    """Host napsal, kdy letí; model by odečetl cestu na letiště → nezapíše se nic (uklízečka by mohla přijít dřív)."""
+    _host_napise(odjezd, "Our flight is at 8, we need to leave 2 hours before.", "06:00")
+    assert odjezd.api.zapisy == []
+    _host_napise(odjezd, "Our flight is at 8, we need to leave 2 hours before.", "08:00", hodina=17)
+    assert [z["json"]["departures"][0]["time"] for z in odjezd.api.zapisy] == ["08:00"]
+
+
+@pytest.mark.parametrize("text, cas, zapise", [
+    ("letíme v 8", "08:00", True),
+    ("letíme v 8", "06:00", False),
+    ("letíme v 8", "07:30", False),
+    ("We fly at 8 am", "08:00", True),
+    ("We will leave at 7.45", "07:45", True),
+    ("We will leave at 7.45", "07:00", False),
+    ("leaving 8h30", "08:30", True),
+    ("odjedeme kolem půl deváté", "08:30", True),
+    ("odjedeme kolem osmé", "08:00", True),
+    ("Wir fahren um halb 9", "08:30", True),
+    ("um acht Uhr", "08:00", True),
+    ("tři čtvrtě na 9", "08:45", True),
+    ("quarter to nine", "08:45", True),
+    ("half past eight", "08:30", True),
+    ("odjedeme mezi 8 a 9", "09:00", True),
+    ("flight at 8 pm", "20:00", True),
+    ("brzy ráno", "07:00", False),
+    ("we are leaving in an hour", "15:00", False),
+    ("Our flight is at 8, the taxi takes half an hour", "07:30", False),
+])
+def test_cas_musi_byt_ve_zprave_hosta(text, cas, zapise):
+    assert cas_odjezdu.je_ve_zprave(cas, text) is zapise
 
 
 def test_vypnuto_nezapisuje(odjezd, monkeypatch):
@@ -175,6 +211,8 @@ def test_model_dostane_pole_a_pokyn(monkeypatch):
     assert "cas_odjezdu" not in mozek.SCHEMA_ZPRAVY["properties"]  # výchozí schéma zůstalo
     pokyn = mozek.instrukce_zpravy()
     assert '"cas_odjezdu"' in pokyn and "HH:MM" in pokyn and "poděkuj" in pokyn and "pozdní check-out" in pokyn
+    assert "PŘESNĚ" in pokyn and "nic neodečítej" in pokyn and "„letíme v 8“ → 08:00" in pokyn
+    assert "„brzy ráno“" in pokyn and "pozdější čas" in pokyn and "přepočítej" not in pokyn
 
 
 @pytest.mark.parametrize("odpoved, ok", [((200, {"stays": []}), True), ((401, {}), False)])
