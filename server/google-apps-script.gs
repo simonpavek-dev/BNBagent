@@ -53,10 +53,10 @@ function najdiSlozku(nazev, id) {
   }
   if (!nazev) throw new Error('chybí název složky');
   const vlastnosti = PropertiesService.getScriptProperties();
-  const id = vlastnosti.getProperty('slozka_' + nazev);
-  if (id) {
+  const ulozene = vlastnosti.getProperty('slozka_' + nazev);
+  if (ulozene) {
     try {
-      const slozka = DriveApp.getFolderById(id);
+      const slozka = DriveApp.getFolderById(ulozene);
       if (!slozka.isTrashed()) return slozka;
     } catch (chyba) { /* smazaná – založí se znovu */ }
   }
