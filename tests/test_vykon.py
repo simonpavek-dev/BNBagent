@@ -93,6 +93,11 @@ def test_kurz_ke_dni_prijezdu(mesic, monkeypatch):
     assert ("EUR", date(2026, 10, 30)) in dny and ("EUR", date(2026, 11, 3)) not in dny
 
 
+@pytest.mark.parametrize("n, cekany", [(1, "1 noc"), (2, "2 noci"), (4, "4 noci"), (5, "5 nocí"), (0, "0 nocí")])
+def test_cesky_tvar(n, cekany):
+    assert f"{n} {vykon._tvar(n, 'noc', 'noci', 'nocí')}" == cekany
+
+
 def test_prazdny_mesic(mesic):
     b = _byt(vykon.spocitej(mesic.smoobu, 2026, 6))
     assert b["prodane_noci"] == 0 and b["obsazenost"] == 0 and b["adr"] is None and b["hruba"] == 0

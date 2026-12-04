@@ -174,6 +174,11 @@ def _zmena_pb(ted, pred):
     return None if ted is None or pred is None else (ted - pred) * 100
 
 
+def _tvar(n, jeden, dva_az_ctyri, pet):
+    """Český tvar podle počtu: 1 noc, 2 noci, 5 nocí."""
+    return jeden if n == 1 else dva_az_ctyri if 2 <= n <= 4 else pet
+
+
 def _den(d):
     return f"{d.day}. {d.month}."
 
@@ -184,10 +189,14 @@ def _poznamky(b, rok, mesic):
         obdobi = ", ".join(f"{_den(od)}–{_den(do)}" for od, do in b["blokace"])
         out.append(f"Blokované noci: {b['blokovane_noci']} ({obdobi}) – v obsazenosti se počítají jako neobsazené.")
     if b["bez_provize"]:
-        out.append(f"U {b['bez_provize']} rezervací Smoobu nezná provizi platformy – čistá tržba je bez ní, tedy "
+        n = b["bez_provize"]
+        out.append(f"U {n} {_tvar(n, 'rezervace', 'rezervací', 'rezervací')} Smoobu nezná provizi platformy – čistá "
+                   "tržba je bez ní, tedy "
                    "ve skutečnosti nižší.")
     if b.get("bez_ceny"):
-        out.append(f"{b['bez_ceny']} rezervací nemá ve Smoobu cenu – v tržbě chybí.")
+        n = b["bez_ceny"]
+        out.append(f"{n} {_tvar(n, 'rezervace nemá', 'rezervace nemají', 'rezervací nemá')} ve Smoobu cenu – "
+                   "v tržbě chybí.")
     if b.get("meny"):
         out.append(f"Ceny v {', '.join(sorted(b['meny']))} přepočteny kurzem ČNB ke dni příjezdu.")
     if config.VYKON_DATA_OD and date(rok, mesic, 1) < config.VYKON_DATA_OD:
@@ -209,7 +218,8 @@ def _list_souhrn(ted, pred, vytvoreno):
     for b, p in radky:
         poznamka = []
         if b["blokovane_noci"]:
-            poznamka.append(f"blokováno {b['blokovane_noci']} nocí")
+            n = b["blokovane_noci"]
+            poznamka.append(f"blokováno {n} {_tvar(n, 'noc', 'noci', 'nocí')}")
         if b["bez_provize"]:
             poznamka.append(f"{b['bez_provize']}× bez provize")
         hodnoty.append([b["byt"], b["obsazenost"], b["prodane_noci"], b["noci_mesice"], b["adr"], b["hruba"],
